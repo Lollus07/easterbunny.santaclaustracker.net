@@ -163,58 +163,73 @@ function createSnow() {
 // --- Countdown ---
 let countdownInterval;
 function updateCountdown() {
-    const now = new Date();
-    const year = now.getFullYear();
+    if (countdownInterval) clearInterval(countdownInterval);
 
-    const christmasEve = new Date(`${year}-12-24T08:00:00+01:00`);
-    const christmasEnd = new Date(`${year}-12-26T00:00:00+01:00`);
+    const tick = () => {
+        const now = new Date();
+        const year = now.getFullYear();
 
-    let targetDate;
-    let isJourneyActive = false;
+        const christmasEve = new Date(`${year}-12-24T08:00:00+01:00`);
+        const christmasEnd = new Date(`${year}-12-26T00:00:00+01:00`);
 
-    if (now >= christmasEve && now < christmasEnd) {
-        isJourneyActive = true;
-    } else if (now >= christmasEnd) {
-        targetDate = new Date(`${year + 1}-12-24T08:00:00+01:00`);
-    } else {
-        targetDate = christmasEve;
-    }
+        let targetDate;
+        let isJourneyActive = false;
 
-    const timerDesktop = document.getElementById('timer-desktop');
-    const timerMobile = document.getElementById('timer-mobile');
-    const trackerBtnDesktop = document.getElementById('tracker-btn-desktop');
-    const trackerBtnMobile = document.getElementById('tracker-btn-mobile');
-    const countdownTitleDesktop = document.getElementById('countdown-title-desktop');
-    const countdownTitleMobile = document.getElementById('countdown-title-mobile');
+        if (now >= christmasEve && now < christmasEnd) {
+            isJourneyActive = true;
+        } else if (now >= christmasEnd) {
+            targetDate = new Date(`${year + 1}-12-24T08:00:00+01:00`);
+        } else {
+            targetDate = christmasEve;
+        }
 
-    if (isJourneyActive) {
-        if(countdownInterval) clearInterval(countdownInterval);
-        if(countdownTitleDesktop) countdownTitleDesktop.innerHTML = translations[currentLang].countdownEnded;
-        if(countdownTitleMobile) countdownTitleMobile.innerHTML = translations[currentLang].countdownEnded;
-        if(timerDesktop) timerDesktop.classList.add('hidden');
-        if(timerMobile) timerMobile.classList.add('hidden');
-        if(trackerBtnDesktop) trackerBtnDesktop.classList.remove('hidden');
-        if(trackerBtnMobile) trackerBtnMobile.classList.remove('hidden');
-        return;
-    }
+        const timerDesktop = document.getElementById('timer-desktop');
+        const timerMobile = document.getElementById('timer-mobile');
+        const trackerBtnDesktop = document.getElementById('tracker-btn-desktop');
+        const trackerBtnMobile = document.getElementById('tracker-btn-mobile');
+        const countdownTitleDesktop = document.getElementById('countdown-title-desktop');
+        const countdownTitleMobile = document.getElementById('countdown-title-mobile');
 
-    const distance = targetDate.getTime() - now.getTime();
-    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-    const content = `${days}d ${hours}h ${minutes}m ${seconds}s`;
-    const contentIt = `${days}g ${hours}o ${minutes}m ${seconds}s`;
+        if (isJourneyActive) {
+            clearInterval(countdownInterval);
+            if(countdownTitleDesktop) countdownTitleDesktop.innerHTML = translations[currentLang].countdownEnded;
+            if(countdownTitleMobile) countdownTitleMobile.innerHTML = translations[currentLang].countdownEnded;
+            if(timerDesktop) timerDesktop.classList.add('hidden');
+            if(timerMobile) timerMobile.classList.add('hidden');
+            if(trackerBtnDesktop) trackerBtnDesktop.classList.remove('hidden');
+            if(trackerBtnMobile) trackerBtnMobile.classList.remove('hidden');
+            return;
+        }
 
-    if(timerDesktop) timerDesktop.innerHTML = currentLang === 'it' ? contentIt : content;
-    if(timerMobile) timerMobile.innerHTML = currentLang === 'it' ? contentIt : content;
+        const distance = targetDate.getTime() - now.getTime();
 
-    if(countdownTitleDesktop) countdownTitleDesktop.innerHTML = translations[currentLang].countdownTitle;
-    if(countdownTitleMobile) countdownTitleMobile.innerHTML = translations[currentLang].countdownTitle;
-    if(timerDesktop) timerDesktop.classList.remove('hidden');
-    if(timerMobile) timerMobile.classList.remove('hidden');
-    if(trackerBtnDesktop) trackerBtnDesktop.classList.add('hidden');
-    if(trackerBtnMobile) trackerBtnMobile.classList.add('hidden');
+        if (distance < 0) {
+            // This state should be temporary, the next tick will switch to isJourneyActive
+            if(timerDesktop) timerDesktop.innerHTML = `0d 0h 0m 0s`;
+            if(timerMobile) timerMobile.innerHTML = `0g 0o 0m 0s`;
+            return;
+        }
+
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+        const content = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+        const contentIt = `${days}g ${hours}o ${minutes}m ${seconds}s`;
+
+        if(timerDesktop) timerDesktop.innerHTML = currentLang === 'it' ? contentIt : content;
+        if(timerMobile) timerMobile.innerHTML = currentLang === 'it' ? contentIt : content;
+
+        if(countdownTitleDesktop) countdownTitleDesktop.innerHTML = translations[currentLang].countdownTitle;
+        if(countdownTitleMobile) countdownTitleMobile.innerHTML = translations[currentLang].countdownTitle;
+        if(timerDesktop) timerDesktop.classList.remove('hidden');
+        if(timerMobile) timerMobile.classList.remove('hidden');
+        if(trackerBtnDesktop) trackerBtnDesktop.classList.add('hidden');
+        if(trackerBtnMobile) trackerBtnMobile.classList.add('hidden');
+    };
+
+    tick(); // Call once immediately to avoid delay
+    countdownInterval = setInterval(tick, 1000);
 }
 
 // --- Modals & Sidebar ---
