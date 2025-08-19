@@ -163,6 +163,23 @@ function createSnow() {
 // --- Countdown ---
 let countdownInterval;
 function updateCountdown() {
+    const now = new Date();
+    const year = now.getFullYear();
+
+    const christmasEve = new Date(`${year}-12-24T08:00:00+01:00`);
+    const christmasEnd = new Date(`${year}-12-26T00:00:00+01:00`);
+
+    let targetDate;
+    let isJourneyActive = false;
+
+    if (now >= christmasEve && now < christmasEnd) {
+        isJourneyActive = true;
+    } else if (now >= christmasEnd) {
+        targetDate = new Date(`${year + 1}-12-24T08:00:00+01:00`);
+    } else {
+        targetDate = christmasEve;
+    }
+
     const timerDesktop = document.getElementById('timer-desktop');
     const timerMobile = document.getElementById('timer-mobile');
     const trackerBtnDesktop = document.getElementById('tracker-btn-desktop');
@@ -170,42 +187,34 @@ function updateCountdown() {
     const countdownTitleDesktop = document.getElementById('countdown-title-desktop');
     const countdownTitleMobile = document.getElementById('countdown-title-mobile');
 
-    let christmasEveDate = new Date(`2025-12-24T08:00:00+01:00`).getTime();
-    if (new Date().getTime() > christmasEveDate) {
-        christmasEveDate = new Date(`${new Date().getFullYear() + 1}-12-24T08:00:00+01:00`).getTime();
+    if (isJourneyActive) {
+        if(countdownInterval) clearInterval(countdownInterval);
+        if(countdownTitleDesktop) countdownTitleDesktop.innerHTML = translations[currentLang].countdownEnded;
+        if(countdownTitleMobile) countdownTitleMobile.innerHTML = translations[currentLang].countdownEnded;
+        if(timerDesktop) timerDesktop.classList.add('hidden');
+        if(timerMobile) timerMobile.classList.add('hidden');
+        if(trackerBtnDesktop) trackerBtnDesktop.classList.remove('hidden');
+        if(trackerBtnMobile) trackerBtnMobile.classList.remove('hidden');
+        return;
     }
 
-    if(countdownInterval) clearInterval(countdownInterval);
+    const distance = targetDate.getTime() - now.getTime();
+    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+    const content = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+    const contentIt = `${days}g ${hours}o ${minutes}m ${seconds}s`;
 
-    const update = () => {
-        const now = new Date().getTime();
-        const distance = christmasEveDate - now;
+    if(timerDesktop) timerDesktop.innerHTML = currentLang === 'it' ? contentIt : content;
+    if(timerMobile) timerMobile.innerHTML = currentLang === 'it' ? contentIt : content;
 
-        if (distance > 0) {
-            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-            const content = `${days}d ${hours}h ${minutes}m ${seconds}s`;
-            const contentIt = `${days}g ${hours}o ${minutes}m ${seconds}s`;
-            if(timerDesktop) timerDesktop.innerHTML = currentLang === 'it' ? contentIt : content;
-            if(timerMobile) timerMobile.innerHTML = currentLang === 'it' ? contentIt : content;
-            if(countdownTitleDesktop) countdownTitleDesktop.setAttribute('data-key', 'countdownTitle');
-            if(countdownTitleMobile) countdownTitleMobile.setAttribute('data-key', 'countdownTitle');
-        } else {
-            clearInterval(countdownInterval);
-            if(countdownTitleDesktop) countdownTitleDesktop.setAttribute('data-key', 'countdownEnded');
-            if(countdownTitleMobile) countdownTitleMobile.setAttribute('data-key', 'countdownEnded');
-            if(timerDesktop) timerDesktop.classList.add('hidden');
-            if(timerMobile) timerMobile.classList.add('hidden');
-            if(trackerBtnDesktop) trackerBtnDesktop.classList.remove('hidden');
-            if(trackerBtnMobile) trackerBtnMobile.classList.remove('hidden');
-        }
-        // setLanguage(currentLang); // This was causing an infinite loop
-    };
-
-    countdownInterval = setInterval(update, 1000);
-    update();
+    if(countdownTitleDesktop) countdownTitleDesktop.innerHTML = translations[currentLang].countdownTitle;
+    if(countdownTitleMobile) countdownTitleMobile.innerHTML = translations[currentLang].countdownTitle;
+    if(timerDesktop) timerDesktop.classList.remove('hidden');
+    if(timerMobile) timerMobile.classList.remove('hidden');
+    if(trackerBtnDesktop) trackerBtnDesktop.classList.add('hidden');
+    if(trackerBtnMobile) trackerBtnMobile.classList.add('hidden');
 }
 
 // --- Modals & Sidebar ---
@@ -530,8 +539,7 @@ const snakeGame = {
     },
 
     updateHUD() {
-        const scoreText = (translations[currentLang]?.score || "Score: {score}").replace('{score}', this.score);
-        document.getElementById('snake-score').textContent = scoreText;
+        document.getElementById('snake-score').textContent = (translations[currentLang]?.score || "Score: ") + this.score;
     },
 
     handleKeyPress(event) {
@@ -661,8 +669,7 @@ const giftGame = {
     },
 
     updateHUD() {
-        const scoreText = (translations[currentLang]?.score || "Score: {score}").replace('{score}', this.score);
-        document.getElementById('gift-game-score').textContent = scoreText;
+        document.getElementById('gift-game-score').textContent = (translations[currentLang]?.score || "Score: ") + this.score;
         document.getElementById('gift-game-lives').textContent = '❤️'.repeat(this.lives);
     },
 
@@ -840,7 +847,7 @@ const whacGame = {
         this.timeDisplay.textContent = this.timeLeft;
         if (this.timeLeft <= 0) {
             this.stop();
-            showCustomAlert(`whacTimeUp:${this.score}`, 'info');
+            showCustomAlert('whacTimeUp', 'info', { score: this.score });
             this.showStartScreen();
         }
     },
@@ -1373,7 +1380,7 @@ const sorterGame = {
         this.dom.time.textContent = this.timeLeft;
         if (this.timeLeft <= 0) {
             this.stop();
-            showCustomAlert(`sorterTimeUp:${this.score}`, 'info');
+            showCustomAlert('sorterTimeUp', 'info', { score: this.score });
             this.showStartScreen();
         }
     },
@@ -1523,9 +1530,7 @@ const quizGame = {
         this.isRunning = false;
         this.dom.mainScreen.classList.add('hidden');
         this.dom.overScreen.classList.remove('hidden');
-        this.dom.finalScore.textContent = (translations[currentLang]?.quiz?.finalScoreQuiz || "You answered {score} out of {total} correctly!")
-            .replace('{score}', this.score)
-            .replace('{total}', this.questions.length);
+                this.dom.finalScore.textContent = (translations[currentLang]?.finalScore || "Final Score: ") + this.score + " / " + this.questions.length;
     }
 };
 function initQuizGame() { quizGame.init(); }
