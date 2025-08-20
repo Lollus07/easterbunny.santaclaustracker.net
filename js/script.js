@@ -5,30 +5,40 @@ let translations = {}; // Will be loaded from JSON
 // --- Main Initialization ---
 document.addEventListener('DOMContentLoaded', async () => {
     // Determine language and load translations first
-    const userLang = navigator.language.startsWith('it') ? 'it' : 'en';
-    await loadTranslations(userLang);
+    const userLang = navigator.language.slice(0, 2);
+    const supportedLangs = ['en', 'it', 'fr', 'de', 'es', 'zh'];
+    const langToLoad = supportedLangs.includes(userLang) ? userLang : 'en';
+    await loadTranslations(langToLoad);
 
     // After translations are loaded, initialize everything else
     initApp();
 });
 
 async function loadTranslations(lang) {
+    let response;
     try {
-        const response = await fetch('js/translations.json');
+        response = await fetch(`js/${lang}.json`);
         if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
+            // If the specific language file is not found, fall back to English
+            console.warn(`Language file for "${lang}" not found, falling back to English.`);
+            response = await fetch('js/en.json');
+            if (!response.ok) {
+                 throw new Error(`HTTP error! status: ${response.status} for fallback English`);
+            }
+            lang = 'en';
         }
         translations = await response.json();
         setLanguage(lang);
     } catch (error) {
         console.error("Could not load translations:", error);
-        // Fallback to English if loading fails
-        setLanguage('en');
+        // If all fails, we might not have any translations.
+        // The UI will show keys, which is better than a blank page.
+        translations = {};
+        setLanguage('en'); // Set to 'en' to avoid errors in other functions
     }
 }
 
 function initApp() {
-    console.log("initApp called");
     // This function will contain all the initializations that depend on translations
     initMusic();
     createSnow();
@@ -60,13 +70,9 @@ function initApp() {
     }, 3000);
 }
 
+
 // --- Language Switcher ---
 function setLanguage(lang) {
-    console.log(`setLanguage called with lang: ${lang}`);
-    if (!translations[lang]) {
-        console.error(`Language "${lang}" not found in translations. Defaulting to 'en'.`);
-        lang = 'en';
-    }
     currentLang = lang;
     document.documentElement.lang = lang;
 
@@ -74,7 +80,7 @@ function setLanguage(lang) {
     elements.forEach(el => {
         const key = el.getAttribute('data-key');
         const keys = key.split('.');
-        let translation = translations[lang];
+        let translation = translations;
         keys.forEach(k => {
             if (translation) translation = translation[k];
         });
@@ -86,14 +92,17 @@ function setLanguage(lang) {
             } else {
                  el.textContent = translation.replace(/{(\w+)}/g, (match, p1) => el.dataset[p1.toLowerCase()] || match);
             }
+        } else {
+            // Fallback to the key itself if not found, so it's clear what's missing
+            el.textContent = key;
         }
     });
 
     const placeholderElements = document.querySelectorAll('[data-key-placeholder]');
     placeholderElements.forEach(el => {
         const key = el.getAttribute('data-key-placeholder');
-        if (translations[lang][key]) {
-            el.placeholder = translations[lang][key];
+        if (translations[key]) {
+            el.placeholder = translations[key];
         }
     });
 
@@ -192,8 +201,8 @@ function updateCountdown() {
 
         if (isJourneyActive) {
             clearInterval(countdownInterval);
-            if(countdownTitleDesktop) countdownTitleDesktop.innerHTML = translations[currentLang].countdownEnded;
-            if(countdownTitleMobile) countdownTitleMobile.innerHTML = translations[currentLang].countdownEnded;
+            if(countdownTitleDesktop) countdownTitleDesktop.innerHTML = translations.countdownEnded;
+            if(countdownTitleMobile) countdownTitleMobile.innerHTML = translations.countdownEnded;
             if(timerDesktop) timerDesktop.classList.add('hidden');
             if(timerMobile) timerMobile.classList.add('hidden');
             if(trackerBtnDesktop) trackerBtnDesktop.classList.remove('hidden');
@@ -220,8 +229,8 @@ function updateCountdown() {
         if(timerDesktop) timerDesktop.innerHTML = currentLang === 'it' ? contentIt : content;
         if(timerMobile) timerMobile.innerHTML = currentLang === 'it' ? contentIt : content;
 
-        if(countdownTitleDesktop) countdownTitleDesktop.innerHTML = translations[currentLang].countdownTitle;
-        if(countdownTitleMobile) countdownTitleMobile.innerHTML = translations[currentLang].countdownTitle;
+        if(countdownTitleDesktop) countdownTitleDesktop.innerHTML = translations.countdownTitle;
+        if(countdownTitleMobile) countdownTitleMobile.innerHTML = translations.countdownTitle;
         if(timerDesktop) timerDesktop.classList.remove('hidden');
         if(timerMobile) timerMobile.classList.remove('hidden');
         if(trackerBtnDesktop) trackerBtnDesktop.classList.add('hidden');
@@ -344,11 +353,11 @@ function initCarousel() {
 function showCustomAlert(messageKey, type = 'success') {
     const alertBox = document.getElementById('custom-alert');
     const alertMessage = document.getElementById('custom-alert-message');
-    let message = translations[currentLang]?.alerts?.[messageKey] || messageKey;
+    let message = translations.alerts?.[messageKey] || messageKey;
 
     if (messageKey.includes(':')) {
         const [key, value] = messageKey.split(':');
-        message = (translations[currentLang]?.alerts?.[key] || key).replace('{score}', value);
+        message = (translations.alerts?.[key] || key).replace('{score}', value);
     }
 
     alertMessage.textContent = message;
@@ -382,8 +391,8 @@ function sendLetter() {
     if (letterText === '') {
         showCustomAlert('emptyLetter', 'error'); return;
     }
-    const subject = translations[currentLang].letterSubject;
-    const body = `${translations[currentLang].letterFrom}: ${userEmail}\n\n---\n\n${letterText}`;
+    const subject = translations.letterSubject;
+    const body = `${translations.letterFrom}: ${userEmail}\n\n---\n\n${letterText}`;
     window.location.href = `mailto:support@santaclaustracker.net?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     showCustomAlert("openingMail");
     letterInput.value = ''; emailInput.value = '';
@@ -398,9 +407,9 @@ function getWeekNumber(d) {
 }
 
 function getLatestNews(showAlert = false) {
-    if (!translations[currentLang]?.weeklyNews) return;
+    if (!translations.weeklyNews) return;
     const week = getWeekNumber(new Date());
-    const newsData = translations[currentLang].weeklyNews;
+    const newsData = translations.weeklyNews;
     const currentNews = newsData[week] || newsData.default;
 
     const today = new Date();
@@ -409,7 +418,7 @@ function getLatestNews(showAlert = false) {
     const mondayDate = new Date(today.setDate(diffToMonday));
     const formattedDate = new Intl.DateTimeFormat(currentLang, { day: 'numeric', month: 'long', year: 'numeric' }).format(mondayDate);
 
-    document.getElementById('news-date').textContent = translations[currentLang].newsEdition.replace('{date}', formattedDate);
+    document.getElementById('news-date').textContent = translations.newsEdition.replace('{date}', formattedDate);
     document.getElementById('news-headline').textContent = currentNews.headline;
     document.getElementById('news-body').textContent = currentNews.body;
     if (showAlert) showCustomAlert("newsUpdated");
@@ -417,8 +426,8 @@ function getLatestNews(showAlert = false) {
 
 function showReindeerFact() {
     const factElement = document.getElementById('reindeerFact');
-    if (!factElement || !translations[currentLang]?.reindeerFacts) return;
-    const facts = translations[currentLang].reindeerFacts;
+    if (!factElement || !translations.reindeerFacts) return;
+    const facts = translations.reindeerFacts;
     factElement.innerHTML = `<p class="text-lg font-semibold">${facts[Math.floor(Math.random() * facts.length)]}</p>`;
 }
 
@@ -554,7 +563,7 @@ const snakeGame = {
     },
 
     updateHUD() {
-        document.getElementById('snake-score').textContent = (translations[currentLang]?.score || "Score: ") + this.score;
+        document.getElementById('snake-score').textContent = (translations.score || "Score: ") + this.score;
     },
 
     handleKeyPress(event) {
@@ -684,7 +693,7 @@ const giftGame = {
     },
 
     updateHUD() {
-        document.getElementById('gift-game-score').textContent = (translations[currentLang]?.score || "Score: ") + this.score;
+        document.getElementById('gift-game-score').textContent = (translations.score || "Score: ") + this.score;
         document.getElementById('gift-game-lives').textContent = '❤️'.repeat(this.lives);
     },
 
@@ -992,7 +1001,7 @@ const primoGame = {
         await this.dealCards();
 
         this.currentPlayer = 'player';
-        this.updateStatus((translations[currentLang]?.primo?.yourTurn || "It's your turn!"));
+        this.updateStatus((translations.primo?.yourTurn || "It's your turn!"));
         this.updateActivePlayerHighlight();
         this.handleSpecialCard(firstCard, 'cpu', () => {}, true);
         this.renderAll();
@@ -1034,7 +1043,7 @@ const primoGame = {
             if (card.color === 'wild') {
                 this.dom.colorPicker.classList.remove('hidden');
                 this.dom.colorPicker.classList.add('flex');
-                this.updateStatus((translations[currentLang]?.primo?.pickColor || "Pick a color..."));
+                this.updateStatus((translations.primo?.pickColor || "Pick a color..."));
             } else {
                 this.handleSpecialCard(card, 'player', () => this.endTurn());
             }
@@ -1047,7 +1056,7 @@ const primoGame = {
         this.currentColor = color;
         this.dom.colorPicker.classList.add('hidden');
         this.dom.colorPicker.classList.remove('flex');
-        showCustomAlert((translations[currentLang]?.primo?.colorChanged || "Color changed to {color}!").replace('{color}', color), 'info');
+        showCustomAlert((translations.primo?.colorChanged || "Color changed to {color}!").replace('{color}', color), 'info');
         const lastCard = this.discardPile[this.discardPile.length - 1];
         this.handleSpecialCard(lastCard, 'player', () => this.endTurn());
     },
@@ -1057,7 +1066,7 @@ const primoGame = {
         this.isPrimoStateActive = false; this.playerCalledPrimo = false; this.dom.primoBtn.classList.add('hidden');
 
         if (this.drawStack.amount > 0) {
-            showCustomAlert((translations[currentLang]?.primo?.mustDraw || "You must draw {amount} cards!").replace('{amount}', this.drawStack.amount), 'error');
+            showCustomAlert((translations.primo?.mustDraw || "You must draw {amount} cards!").replace('{amount}', this.drawStack.amount), 'error');
             for(let i = 0; i < this.drawStack.amount; i++) { await this.animateDraw('player'); }
             this.drawStack = { amount: 0, type: null };
             this.endTurn();
@@ -1073,9 +1082,9 @@ const primoGame = {
         if (card.value === '+2' || card.value === 'wild+4') {
             this.drawStack.amount += (card.value === '+2' ? 2 : 4);
             this.drawStack.type = card.value;
-            this.updateStatus((translations[currentLang]?.primo?.drawPenalty || "Draw penalty of +{amount}!").replace('{amount}', this.drawStack.amount));
+            this.updateStatus((translations.primo?.drawPenalty || "Draw penalty of +{amount}!").replace('{amount}', this.drawStack.amount));
         } else if (card.value === 'skip') {
-            this.updateStatus((translations[currentLang]?.primo?.skipTurn || "{player} skips a turn!").replace('{player}', opponent.toUpperCase()));
+            this.updateStatus((translations.primo?.skipTurn || "{player} skips a turn!").replace('{player}', opponent.toUpperCase()));
             if (player === 'player') setTimeout(() => this.endTurn(true), 1000);
             else if (!isFirstCard) setTimeout(() => this.cpuTurn(), 1000);
             return;
@@ -1094,10 +1103,10 @@ const primoGame = {
 
         if (skipCpu) {
             this.currentPlayer = 'player';
-            this.updateStatus((translations[currentLang]?.primo?.yourTurnAgain || "It's your turn again!"));
+            this.updateStatus((translations.primo?.yourTurnAgain || "It's your turn again!"));
         } else {
             this.currentPlayer = 'cpu';
-            this.updateStatus((translations[currentLang]?.primo?.cpuTurn || "Elf's turn..."));
+            this.updateStatus((translations.primo?.cpuTurn || "Elf's turn..."));
             setTimeout(() => this.cpuTurn(), 1500);
         }
         this.updateActivePlayerHighlight();
@@ -1112,7 +1121,7 @@ const primoGame = {
                 await this.playCpuCard(playableDrawCards[0]);
                 return;
             } else {
-                showCustomAlert((translations[currentLang]?.primo?.cpuDraws || "The Elf draws {amount} cards.").replace('{amount}', this.drawStack.amount), 'info');
+                showCustomAlert((translations.primo?.cpuDraws || "The Elf draws {amount} cards.").replace('{amount}', this.drawStack.amount), 'info');
                 for(let i = 0; i < this.drawStack.amount; i++) { await this.animateDraw('cpu'); }
                 this.drawStack = { amount: 0, type: null };
                 this.endCpuTurn();
@@ -1138,7 +1147,7 @@ const primoGame = {
         this.cpuHand.splice(this.cpuHand.indexOf(card), 1);
         this.discardPile.push(card);
         this.currentColor = card.color;
-        showCustomAlert((translations[currentLang]?.primo?.cpuPlays || "The Elf plays a {card}.").replace('{card}', `${card.value} ${card.color}`), 'info');
+        showCustomAlert((translations.primo?.cpuPlays || "The Elf plays a {card}.").replace('{card}', `${card.value} ${card.color}`), 'info');
         this.renderAll();
         if (this.checkWin(this.cpuHand)) return;
 
@@ -1149,7 +1158,7 @@ const primoGame = {
         if (card.color === 'wild') {
             const colors = ['red', 'green', 'blue', 'yellow'];
             this.currentColor = colors[Math.floor(Math.random() * colors.length)];
-            showCustomAlert((translations[currentLang]?.primo?.cpuChose || "The Elf chose {color}!").replace('{color}', this.currentColor), 'info');
+            showCustomAlert((translations.primo?.cpuChose || "The Elf chose {color}!").replace('{color}', this.currentColor), 'info');
         }
 
         this.handleSpecialCard(card, 'cpu', () => this.endCpuTurn());
@@ -1158,15 +1167,15 @@ const primoGame = {
     endCpuTurn() {
         if (!this.gameInProgress) return;
         this.currentPlayer = 'player';
-        this.updateStatus((translations[currentLang]?.primo?.yourTurn || "It's your turn!"));
+        this.updateStatus((translations.primo?.yourTurn || "It's your turn!"));
         this.updateActivePlayerHighlight();
     },
 
     checkWin(hand) {
         if (hand.length === 0) {
             this.gameInProgress = false;
-            const winner = this.currentPlayer === 'player' ? (translations[currentLang]?.primo?.playerWins || "You Win!") : (translations[currentLang]?.primo?.cpuWins || "The Elf Wins!");
-            this.updateStatus(`${(translations[currentLang]?.primo?.gameOver || "Game Over!")} ${winner}`);
+            const winner = this.currentPlayer === 'player' ? (translations.primo?.playerWins || "You Win!") : (translations.primo?.cpuWins || "The Elf Wins!");
+            this.updateStatus(`${(translations.primo?.gameOver || "Game Over!")} ${winner}`);
             showCustomAlert(winner, 'success');
             return true;
         }
@@ -1300,7 +1309,7 @@ const simonGame = {
 
     playSequence() {
         this.turn = 'computer';
-        this.dom.status.textContent = (translations[currentLang]?.simon?.watch || "Watch the sequence...");
+        this.dom.status.textContent = (translations.simon?.watch || "Watch the sequence...");
         let i = 0;
         const interval = setInterval(() => {
             this.lightUp(this.sequence[i]);
@@ -1308,7 +1317,7 @@ const simonGame = {
             if (i >= this.sequence.length) {
                 clearInterval(interval);
                 this.turn = 'player';
-                this.dom.status.textContent = (translations[currentLang]?.simon?.repeat || "Repeat the sequence!");
+                this.dom.status.textContent = (translations.simon?.repeat || "Repeat the sequence!");
             }
         }, 800);
     },
@@ -1340,7 +1349,7 @@ const simonGame = {
 
     gameOver() {
         this.gameOn = false;
-        this.dom.status.textContent = (translations[currentLang]?.gameOver || "Game Over!");
+        this.dom.status.textContent = (translations.gameOver || "Game Over!");
         setTimeout(() => this.showStartScreen(), 2000);
     }
 };
@@ -1483,7 +1492,7 @@ const quizGame = {
         this.isRunning = true;
         this.score = 0;
         this.currentQuestionIndex = 0;
-        this.questions = [...(translations[currentLang]?.quiz?.questions || [])];
+        this.questions = [...(translations.quiz?.questions || [])];
         this.shuffle(this.questions);
 
         this.dom.startScreen.classList.add('hidden');
@@ -1522,12 +1531,12 @@ const quizGame = {
             this.score++;
             this.dom.score.textContent = this.score;
             button.classList.add('correct');
-            this.dom.feedback.textContent = (translations[currentLang]?.quiz?.correct || "Correct!");
+            this.dom.feedback.textContent = (translations.quiz?.correct || "Correct!");
             this.dom.feedback.classList.add('correct');
         } else {
             button.classList.add('wrong');
             answerButtons[correctAnswerIndex].classList.add('correct');
-            this.dom.feedback.textContent = (translations[currentLang]?.quiz?.wrong || "Wrong!");
+            this.dom.feedback.textContent = (translations.quiz?.wrong || "Wrong!");
             this.dom.feedback.classList.add('wrong');
         }
 
@@ -1545,7 +1554,7 @@ const quizGame = {
         this.isRunning = false;
         this.dom.mainScreen.classList.add('hidden');
         this.dom.overScreen.classList.remove('hidden');
-                this.dom.finalScore.textContent = (translations[currentLang]?.finalScore || "Final Score: ") + this.score + " / " + this.questions.length;
+                this.dom.finalScore.textContent = (translations.finalScore || "Final Score: ") + this.score + " / " + this.questions.length;
     }
 };
 function initQuizGame() { quizGame.init(); }
