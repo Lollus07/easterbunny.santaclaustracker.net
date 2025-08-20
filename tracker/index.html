@@ -1,782 +1,251 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Centro di Monitoraggio di Babbo Natale - Cruscotto Retrò</title>
-    
+    <title>Santa Tracker</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Orbitron:wght@400;700&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
-    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
     <style>
-        /* Stili generali */
         :root {
-            --retro-red: #e74c3c;
-            --retro-green: #2ecc71;
-            --retro-blue-glow: #0abfbc;
-            --dark-panel-bg: #0a141e;
-            --dark-element-bg: rgba(10, 20, 30, 0.88);
-            --panel-border: #2c3e50;
-            --text-color: #ecf0f1;
-            --glow-color: #ff5722;
+            --glass-bg: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --text-color-dark: #1d3557;
+            --text-color-light: #f1faee;
+            --highlight-red: #e63946;
+            --highlight-green: #52b788;
         }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Roboto', sans-serif;
-            background: #000;
-            color: var(--text-color);
-            overflow: hidden; /* Impedisce lo scroll della pagina intera */
-        }
-
-        /* --- NUOVA STRUTTURA LAYOUT --- */
-        #main-container {
-            display: flex;
-            width: 100vw;
-            height: 100vh;
-        }
-
-        /* Contenitore del Globo */
-        #globe-container {
-            flex: 3; /* Il globo occupa più spazio */
-            height: 100%;
-            position: relative;
-            cursor: grab;
-        }
-        #globe-container:active {
-            cursor: grabbing;
-        }
-
-        /* Contenitore del Cruscotto */
-        #dashboard-wrapper {
-            flex: 1; /* Il cruscotto occupa meno spazio */
-            height: 100%;
-            background: var(--dark-panel-bg);
-            border-left: 4px solid var(--panel-border);
-            box-shadow: -5px 0 20px rgba(0,0,0,0.5);
-            display: flex;
-            flex-direction: column;
-            overflow-y: auto; /* Abilita lo scroll solo per il cruscotto */
-            padding: 20px;
-        }
-
-        /* --- UI Retrò Adattata --- */
-        
-        /* Header */
-        .header-panel {
-            /* Rimosso position: absolute */
-            display: flex;
-            flex-direction: column; /* Impilato verticalmente */
-            align-items: center;
-            gap: 15px;
-            margin-bottom: 20px;
-            flex-shrink: 0; /* Impedisce che l'header si rimpicciolisca */
-        }
-
-        .title-container h1 {
-            font-family: 'Great Vibes', cursive;
-            font-size: 2.8em;
-            color: var(--retro-red);
-            text-shadow: 0 0 4px #fff, 0 0 12px var(--glow-color), 0 0 22px var(--glow-color);
-            text-align: center;
-        }
-
-        .controls-container {
-            display: flex;
-            gap: 10px;
-        }
-
-        .control-button {
-            width: 40px;
-            height: 40px;
-            background: linear-gradient(145deg, #444, #222);
-            border: 2px solid #555;
-            border-radius: 50%;
-            cursor: pointer;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.6), inset 0 2px 3px rgba(255,255,255,0.1);
-            color: var(--retro-green);
-            font-size: 1.4em;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            transition: all 0.2s ease;
-        }
-        .control-button:hover {
-            border-color: var(--retro-green);
-            box-shadow: 0 0 15px var(--retro-green), 0 4px 8px rgba(0,0,0,0.6), inset 0 2px 3px rgba(255,255,255,0.1);
-        }
-        .control-button:active {
-            transform: translateY(2px);
-            background: linear-gradient(145deg, #222, #444);
-        }
-        
-        #back-button svg {
-            width: 55%;
-            height: 55%;
-            stroke: var(--retro-green);
-            transition: transform 0.2s ease, stroke 0.2s ease;
-        }
-        #back-button:hover svg {
-            stroke: #fff;
-            transform: scale(1.1);
-        }
-
-        /* Cruscotto Principale (griglia dei pannelli) */
-        .main-dashboard {
-            /* Rimosso position: absolute */
-            width: 100%;
-            display: grid;
-            grid-template-columns: 1fr; /* Una colonna per layout verticale */
-            gap: 15px;
-        }
-
-        .info-panel {
-            background: var(--dark-element-bg);
-            border: 1px solid var(--panel-border);
-            border-radius: 10px;
-            padding: 12px;
-            text-align: center;
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
-            transition: border-color 0.3s ease, box-shadow 0.3s ease;
-        }
-        .info-panel:hover {
-            border-color: var(--retro-blue-glow);
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.5), 0 0 8px var(--retro-blue-glow);
-        }
-
-        .info-panel h3 {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.9em;
-            color: var(--retro-blue-glow);
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 8px;
-            text-shadow: 0 0 5px var(--retro-blue-glow);
-        }
-
-        .info-panel p, .info-panel .data-value {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.2em;
-            color: var(--text-color);
-            font-weight: bold;
-            text-shadow: 0 0 8px var(--glow-color);
-        }
-        .info-panel .sub-data {
-            font-size: 0.8em;
-            opacity: 0.8;
-        }
-
-        /* Schermata di Caricamento */
-        #loading-screen {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: #0a141e;
-            display: flex; justify-content: center; align-items: center;
-            z-index: 3000;
-            transition: opacity 1s ease, visibility 1s;
-        }
-        #loading-screen.hidden { opacity: 0; visibility: hidden; }
-        #loading-content { text-align: center; font-family: 'Orbitron', sans-serif; }
-        #loading-content p { font-size: 1.5em; color: var(--retro-blue-glow); text-shadow: 0 0 10px var(--retro-blue-glow); }
-        .loader-line { width: 80%; height: 4px; background: var(--retro-blue-glow); margin: 20px auto; border-radius: 2px; box-shadow: 0 0 15px var(--retro-blue-glow); animation: loading-anim 2s infinite; }
-        @keyframes loading-anim { 0% { width: 0%; } 50% { width: 80%; } 100% { width: 0%; } }
-
-        /* --- Media Queries per la responsività --- */
-        @media (max-width: 1024px) {
-            #dashboard-wrapper {
-                flex: 2; /* Dà più spazio al cruscotto su schermi medi */
-                padding: 15px;
-            }
-            .info-panel p, .info-panel .data-value { font-size: 1.1em; }
-        }
-
-        @media (max-width: 800px) {
-            #main-container {
-                flex-direction: column; /* Impila verticalmente */
-            }
-            #globe-container {
-                flex: 1;
-                height: 60vh; /* Il globo occupa il 60% dell'altezza */
-            }
-            #dashboard-wrapper {
-                flex: 1;
-                height: 40vh; /* Il cruscotto il 40% */
-                border-left: none;
-                border-top: 4px solid var(--panel-border);
-                box-shadow: 0 -5px 20px rgba(0,0,0,0.5);
-                padding: 10px;
-            }
-            .header-panel {
-                flex-direction: row; /* Torna in riga su mobile per risparmiare spazio verticale */
-                justify-content: space-between;
-                width: 100%;
-                margin-bottom: 10px;
-            }
-            .title-container h1 {
-                font-size: 1.8em;
-            }
-            .main-dashboard {
-                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); /* Griglia flessibile */
-                gap: 8px;
-            }
-             .info-panel p, .info-panel .data-value { font-size: 1em; }
-        }
-        
-        @media (max-width: 480px) {
-             .title-container h1 {
-                font-size: 1.4em;
-            }
-             .control-button {
-                width: 35px;
-                height: 35px;
-            }
-            .main-dashboard {
-                grid-template-columns: 1fr 1fr; /* Forza due colonne */
-            }
-        }
-
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: #000; color: var(--text-color-light); overflow: hidden; position: relative; }
+        #map { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; background: #000; }
+        .santa-icon { font-size: 30px; text-shadow: 0 0 8px #ff0000; }
+        #top-info-wrapper { position: fixed; top: 15px; left: 15px; right: 15px; z-index: 10; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+        #bottom-nav-wrapper { position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%); z-index: 10; background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border-radius: 30px; padding: 8px; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3); }
+        .info-panel { background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border-radius: 15px; padding: 8px; text-align: center; pointer-events: all; }
+        #destination-panel h2 { font-size: 0.7em; font-weight: 400; opacity: 0.8; margin-bottom: 1px; }
+        #destination-panel #current-destination { font-size: 1.1em; font-weight: 600; }
+        #destination-panel #countdown { font-size: 0.7em; font-weight: 600; color: var(--highlight-green); margin-top: 2px; }
+        #stats-container { display: flex; gap: 8px; justify-content: space-between; }
+        .stat-box { flex: 1; }
+        .stat-box h3 { font-size: 0.6em; font-weight: 400; opacity: 0.8; margin-bottom: 2px; }
+        .stat-box .data-value { font-size: 1em; font-weight: 600; }
+        #santa-status-display { font-size: 0.8em; line-height: 1.1; }
+        .controls-container { display: flex; gap: 10px; align-items: center; }
+        .control-button { width: 45px; height: 45px; background: rgba(255, 255, 255, 0.3); border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 50%; cursor: pointer; color: var(--text-color-light); font-size: 1.6em; display: flex; justify-content: center; align-items: center; box-shadow: 0 4px 10px rgba(0,0,0,0.2); transition: all 0.2s ease-out; }
+        .control-button:hover { background: rgba(255, 255, 255, 0.4); transform: scale(1.05); }
+        .control-button:active { transform: scale(0.95); }
+        #back-button svg { width: 24px; height: 24px; stroke: var(--text-color-light); stroke-width: 2.5; }
+        .overlay-screen { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 1000; transition: opacity 0.8s ease, visibility 0.8s; text-align: center; padding: 20px; }
+        .overlay-screen.hidden { opacity: 0; visibility: hidden; }
+        .overlay-screen h2 { font-size: 2em; color: var(--text-color-light); margin-bottom: 25px; }
+        .countdown-container { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
+        .time-box { background: rgba(0, 0, 0, 0.2); padding: 15px 20px; border-radius: 15px; text-align: center; min-width: 90px; border: 1px solid rgba(255, 255, 255, 0.2); }
+        .time-box span { font-size: 2.5em; font-weight: 700; color: var(--text-color-light); display: block; }
+        .time-box label { font-size: 0.7em; text-transform: uppercase; opacity: 0.8; display: block; margin-top: 5px; }
+        .technical-loader { width: 60px; height: 60px; border-radius: 50%; display: inline-block; position: relative; border: 3px solid; border-color: #fff #fff transparent transparent; box-sizing: border-box; animation: technical-spin 1s linear infinite; }
+        .technical-loader::after, .technical-loader::before { content: ''; box-sizing: border-box; position: absolute; left: 0; right: 0; top: 0; bottom: 0; margin: auto; border: 3px solid; border-radius: 50%; border-color: transparent transparent var(--highlight-red) var(--highlight-red); width: 50px; height: 50px; animation: technical-spin-reverse 0.5s linear infinite; }
+        .technical-loader::before { width: 40px; height: 40px; border-color: #fff #fff transparent transparent; animation: technical-spin 1.5s linear infinite; }
+        @keyframes technical-spin { to { transform: rotate(360deg); } }
+        @keyframes technical-spin-reverse { to { transform: rotate(-360deg); } }
     </style>
-
-    <script type="importmap">
-        {
-            "imports": {
-                "three": "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js",
-                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/"
-            }
-        }
-    </script>
 </head>
 <body>
-    <div id="loading-screen">
-        <div id="loading-content">
-            <p>Sincronizzazione con il Polo Nord...</p>
-            <div class="loader-line"></div>
+    <div id="map"></div>
+    <div id="loading-screen" class="overlay-screen">
+        <div>
+            <h2 id="loading-title">Synchronizing with North Pole...</h2>
+            <div class="technical-loader"></div>
         </div>
     </div>
-
-    <div id="main-container">
-        <div id="globe-container"></div>
-
-        <div id="dashboard-wrapper">
-            <div class="header-panel">
-                <div class="title-container">
-                    <h1>Centro Monitoraggio Slitta</h1>
-                </div>
-                <div class="controls-container">
-                    <button id="back-button" class="control-button" title="Indietro">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <line x1="19" y1="12" x2="5" y2="12"></line>
-                            <polyline points="12 19 5 12 12 5"></polyline>
-                        </svg>
-                    </button>
-                    <button id="toggle-follow-button" class="control-button" title="Disattiva Segui Babbo Natale">🛰️</button>
-                </div>
+    <div id="top-info-wrapper">
+        <div id="destination-panel" class="info-panel">
+            <h2 id="destination-title">--</h2>
+            <p id="current-destination">Loading...</p>
+            <p id="countdown"></p>
+        </div>
+        <div id="stats-container">
+            <div id="presents-panel" class="info-panel stat-box">
+                <h3 id="presents-title">Presents Delivered</h3>
+                <p id="presents-delivered" class="data-value">0</p>
             </div>
-
-            <div class="main-dashboard">
-                <div class="info-panel" id="current-stop-panel">
-                    <h3>Ultima Fermata</h3>
-                    <p id="current-destination">--</p>
-                </div>
-                <div class="info-panel" id="next-stop-panel">
-                    <h3>Prossima Fermata</h3>
-                    <p id="next-destination">--</p>
-                </div>
-                 <div class="info-panel" id="santa-status-panel">
-                    <h3>Stato Attuale</h3>
-                    <p id="santa-real-status" class="data-value">--</p>
-                    <p id="countdown" class="sub-data">In attesa di dati...</p>
-                </div>
-                <div class="info-panel" id="presents-panel">
-                    <h3>Regali Consegnati</h3>
-                    <p id="presents-delivered" class="data-value">0</p>
-                </div>
-                <div class="info-panel" id="speed-panel">
-                    <h3>Velocità Slitta</h3>
-                    <p id="sleigh-speed" class="data-value">0 km/h</p>
-                </div>
-                <div class="info-panel" id="altitude-panel">
-                    <h3>Altitudine</h3>
-                    <p id="sleigh-altitude" class="data-value">0 m</p>
-                </div>
-                <div class="info-panel" id="weather-panel">
-                    <h3>Meteo Esterno</h3>
-                    <p id="temperature" class="data-value">--</p>
-                </div>
+            <div id="status-panel" class="info-panel stat-box">
+                <h3 id="status-title">Current Status</h3>
+                <p id="santa-status-display" class="data-value">Offline</p>
             </div>
         </div>
     </div>
-
-    <audio autoplay loop>
-        <source src="https://santaclaustracker.net/audio/SantaClausTracker.net_Theme_(2024).mp3" type="audio/mpeg">
-    </audio>
-
+    <div id="bottom-nav-wrapper">
+        <div class="controls-container">
+            <button id="back-button" class="control-button" title="Back">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+            </button>
+            <button id="toggle-follow-button" class="control-button" title="Disable Santa Follow">🛰️</button>
+            <button id="temperature-button" class="control-button" title="Temperature">
+                <p id="santa-temperature" style="font-size: 0.6em; line-height: 1; padding: 5px; font-weight: 600;">--°C</p>
+            </button>
+        </div>
+    </div>
+    <audio autoplay loop><source src="https://santaclaustracker.net/audio/SantaClausTracker.net_Theme_(2024).mp3" type="audio/mpeg"></audio>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://unpkg.com/leaflet.antimeridian@1.0.0/dist/leaflet.antimeridian.min.js" integrity="sha256-esDcsNIL1eUvDML30DyTBn1K/W3y2B29xASyB/Bn24w=" crossorigin=""></script>
     <script type="module">
-        import * as THREE from 'three';
-        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        const lang = (navigator.language || navigator.userLanguage).startsWith('it') ? 'it' : 'en';
+        const translations = {
+            en: { presents: "Presents Delivered", currentStop: "Current Stop", travelingTo: "Traveling To", lastStop: "Last Stop", northPole: "North Pole", missionAccomplished: "Mission Accomplished!", departsIn: "Departs in {time}", arrivesIn: "Arrives in {time}", now: "Now!", toggleOn: "Disable Follow", toggleOff: "Enable Follow", back: "Back to Village" },
+            it: { presents: "Regali Consegnati", currentStop: "Fermata Attuale", travelingTo: "In Viaggio Verso", lastStop: "Ultima Fermata", northPole: "Polo Nord", missionAccomplished: "Missione Compiuta!", departsIn: "Partenza tra {time}", arrivesIn: "Arrivo tra {time}", now: "Ora!", toggleOn: "Disattiva Segui", toggleOff: "Attiva Segui", back: "Torna al Villaggio" }
+        };
+        const t = (key) => translations[lang]?.[key] || translations.en[key];
 
-        // --- Variabili Globali ---
+        let map, santaMarker, santaIcon, pathPolyline;
         let followSanta = true;
         let santaData = null;
-        let santaStatusData = null;
-        let isMoving = false;
         let currentIndex = 0;
-        let visitedMarkers = [];
-        let lastStopName = '';
-        let lastStopChangeTime = 0;
-        let loadingScreenHidden = false;
+        let pastPositions = [];
 
-        // Elementi DOM
-        const backButton = document.getElementById('back-button');
-        const toggleFollowButton = document.getElementById('toggle-follow-button');
-        const presentsDeliveredElement = document.getElementById('presents-delivered');
-        const currentDestinationElement = document.getElementById('current-destination');
-        const nextDestinationElement = document.getElementById('next-destination');
-        const temperatureElement = document.getElementById('temperature');
-        const countdownElement = document.getElementById('countdown');
-        const sleighSpeedElement = document.getElementById('sleigh-speed');
-        const sleighAltitudeElement = document.getElementById('sleigh-altitude');
+        const presentsEl = document.getElementById('presents-delivered');
+        const destTitleEl = document.getElementById('destination-title');
+        const destNameEl = document.getElementById('current-destination');
+        const countdownEl = document.getElementById('countdown');
+        const followBtn = document.getElementById('toggle-follow-button');
         const loadingScreen = document.getElementById('loading-screen');
-        const globeContainer = document.getElementById('globe-container');
-        const nextStopPanel = document.getElementById('next-stop-panel');
-        const santaRealStatusElement = document.getElementById('santa-real-status');
-        const currentStopTitleElement = document.querySelector('#current-stop-panel h3');
+        const backBtn = document.getElementById('back-button');
 
-        // Variabili Three.js
-        let scene, camera, renderer, controls;
-        let earth, clouds, stars;
-        let sleigh;
-        const EARTH_RADIUS = 100;
+        function initMap() {
+            map = L.map('map', { center: [20, 0], zoom: 3, zoomControl: false, attributionControl: false, worldCopyJump: true });
+            L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri' }).addTo(map);
+            santaIcon = L.divIcon({ html: '🎅', className: 'santa-icon', iconSize: [40, 40], iconAnchor: [20, 20] });
+            santaMarker = L.marker([84.6, 168], { icon: santaIcon, zIndexOffset: 1000 }).addTo(map);
+            pathPolyline = L.polyline.antimeridian([], { color: '#e63946', weight: 3, opacity: 0.9 }).addTo(map);
+            map.on('dragstart', () => { if (followSanta) toggleFollow(false); });
+        }
 
-        // --- Inizializzazione ---
-        function init() {
-            scene = new THREE.Scene();
-            // L'aspect ratio viene calcolato sulla dimensione del contenitore del globo
-            camera = new THREE.PerspectiveCamera(45, globeContainer.clientWidth / globeContainer.clientHeight, 0.1, 3000);
-            camera.position.z = 220; // Leggermente più indietro per una vista migliore all'inizio
-
-            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-            renderer.setSize(globeContainer.clientWidth, globeContainer.clientHeight);
-            renderer.setPixelRatio(window.devicePixelRatio);
-            globeContainer.appendChild(renderer.domElement);
+        function toggleFollow(isUserAction = true) {
+            if (isUserAction) followSanta = !followSanta;
+            else followSanta = false;
             
-            scene.add(new THREE.AmbientLight(0xcccccc, 0.3));
-            const dirLight = new THREE.DirectionalLight(0xffffff, 0.5);
-            dirLight.position.set(5, 3, 5);
-            scene.add(dirLight);
-
-            controls = new OrbitControls(camera, renderer.domElement);
-            controls.enableDamping = true;
-            controls.dampingFactor = 0.05;
-            controls.minDistance = 110;
-            controls.maxDistance = 400;
-            controls.addEventListener('start', () => {
-                if (followSanta) toggleFollow();
-            });
-
-            const textureLoader = new THREE.TextureLoader();
-            const earthMaterial = new THREE.MeshPhongMaterial({
-                map: textureLoader.load('https://raw.githubusercontent.com/turban/webgl-earth/master/images/2_no_clouds_4k.jpg'),
-                bumpMap: textureLoader.load('https://raw.githubusercontent.com/turban/webgl-earth/master/images/elev_bump_4k.jpg'),
-                bumpScale: 0.5,
-                specularMap: textureLoader.load('https://raw.githubusercontent.com/turban/webgl-earth/master/images/water_4k.png'),
-                specular: new THREE.Color('grey')
-            });
-            earth = new THREE.Mesh(new THREE.SphereGeometry(EARTH_RADIUS, 64, 64), earthMaterial);
-            scene.add(earth);
-
-            clouds = new THREE.Mesh(
-                new THREE.SphereGeometry(EARTH_RADIUS + 1.5, 64, 64),
-                new THREE.MeshPhongMaterial({
-                    map: textureLoader.load('https://raw.githubusercontent.com/turban/webgl-earth/master/images/fair_clouds_4k.png'),
-                    transparent: true,
-                    opacity: 0.7
-                })
-            );
-            scene.add(clouds);
-
-            stars = new THREE.Mesh(
-                new THREE.SphereGeometry(2000, 64, 64),
-                new THREE.MeshBasicMaterial({
-                    map: textureLoader.load('https://raw.githubusercontent.com/turban/webgl-earth/master/images/starry_background.jpg'),
-                    side: THREE.BackSide
-                })
-            );
-            scene.add(stars);
-
-            createSleigh();
-            // L'evento di resize ora è più importante che mai
-            window.addEventListener('resize', onWindowResize, false);
-            animate();
+            followBtn.textContent = followSanta ? '🛰️' : '🕹️';
+            followBtn.title = followSanta ? t('toggleOn') : t('toggleOff');
         }
 
-        function createSleigh() {
-            sleigh = new THREE.Group();
-            const bodyMaterial = new THREE.MeshStandardMaterial({ color: 0xbb2222, roughness: 0.4, metalness: 0.2 });
-            const runnerMaterial = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.2, metalness: 0.8 });
-            const body = new THREE.Mesh(new THREE.BoxGeometry(4, 2, 8), bodyMaterial);
-            sleigh.add(body);
-            const runnerGeometry = new THREE.BoxGeometry(0.5, 0.5, 12);
-            const runner1 = new THREE.Mesh(runnerGeometry, runnerMaterial);
-            runner1.position.set(-2.5, -1, 0);
-            sleigh.add(runner1);
-            const runner2 = new THREE.Mesh(runnerGeometry, runnerMaterial);
-            runner2.position.set(2.5, -1, 0);
-            sleigh.add(runner2);
-            const giftMaterial = new THREE.MeshStandardMaterial({ color: 0x00aa00 });
-            const gift = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), giftMaterial);
-            gift.position.set(0, 2, -2);
-            sleigh.add(gift);
-            const frontLight = new THREE.PointLight(0xff0000, 1.0, 15);
-            frontLight.position.set(0, 0, 6);
-            sleigh.add(frontLight);
-            sleigh.scale.set(0.22, 0.22, 0.22);
-            scene.add(sleigh);
+        function getTimestamp(t) { return new Date(t).getTime(); }
+        function getTimeRemaining(time) {
+            const d = time - Date.now(); if (d <= 0) return t('now');
+            const s = Math.floor((d / 1000) % 60), m = Math.floor((d / 1000 / 60) % 60), h = Math.floor((d / (1000 * 60 * 60)) % 24);
+            return `${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
         }
-
-        function onWindowResize() {
-            // Aggiorna la camera e il renderer in base alle nuove dimensioni del contenitore del globo
-            camera.aspect = globeContainer.clientWidth / globeContainer.clientHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(globeContainer.clientWidth, globeContainer.clientHeight);
-        }
-
-        function animate() {
-            requestAnimationFrame(animate);
-            clouds.rotation.y += 0.00015;
-            stars.rotation.y += 0.00005;
-            controls.update();
-            renderer.render(scene, camera);
-        }
-
-        // --- Funzioni di Utilità ---
-        function latLonToVector3(lat, lon, radius) {
-            const phi = (90 - lat) * (Math.PI / 180);
-            const theta = (lon + 180) * (Math.PI / 180);
-            const x = -(radius * Math.sin(phi) * Math.cos(theta));
-            const y = (radius * Math.cos(phi));
-            const z = (radius * Math.sin(phi) * Math.sin(theta));
-            return new THREE.Vector3(x, y, z);
-        }
-
-        function getTimestamp(timeString) { return new Date(timeString).getTime(); }
-
-        function getTimeRemaining(timestamp) {
-            const diff = timestamp - Date.now();
-            if (diff <= 0) return 'Ora!';
-            
-            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-
-            let str = '';
-            if (days > 0) str += `${days}g `;
-            if (hours > 0 || days > 0) str += `${hours}h `;
-            if (minutes > 0 || hours > 0 || days > 0) str += `${minutes}m `;
-            str += `${seconds}s`;
-            return str.trim();
-        }
-
-        function interpolateLongitude(lon1, lon2, progress) {
-            let delta = lon2 - lon1;
-            if (delta > 180) delta -= 360;
-            else if (delta < -180) delta += 360;
-            return lon1 + delta * progress;
-        }
-
-        function addVisitedMarker(lat, lon) {
-            const giftGeometry = new THREE.BoxGeometry(0.8, 0.8, 0.8);
-            const giftColors = [0xdc143c, 0x00bfff, 0x32cd32, 0xffd700, 0x9932cc, 0xff69b4];
-            const randomColor = giftColors[Math.floor(Math.random() * giftColors.length)];
-            const giftMaterial = new THREE.MeshPhongMaterial({ color: randomColor, shininess: 60 });
-            const giftMarker = new THREE.Mesh(giftGeometry, giftMaterial);
-
-            const pos = latLonToVector3(lat, lon, EARTH_RADIUS);
-            giftMarker.position.copy(pos);
-            giftMarker.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pos.clone().normalize());
-
-            earth.add(giftMarker);
-            visitedMarkers.push(giftMarker);
-        }
-
-        async function fetchWeather(lat, lon) {
-            const apiKey = '673c9cccbac93ac9ee8450ebdb9bb7ec';
-            const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&lang=it&appid=${apiKey}`;
-            try {
-                const response = await fetch(url);
-                const data = await response.json();
-                temperatureElement.textContent = `${data.main.temp.toFixed(1)}°C`;
-            } catch {
-                temperatureElement.textContent = 'N/A';
-            }
-        }
-
-        function toggleFollow() {
-            followSanta = !followSanta;
-            toggleFollowButton.textContent = followSanta ? '🛰️' : '🕹️';
-            toggleFollowButton.title = followSanta ? 'Disattiva Segui Babbo Natale' : 'Attiva Segui Babbo Natale';
-            controls.enabled = !followSanta;
-        }
-
-        // --- Logica Principale (invariata) ---
-        function updateSantaStatus(now) {
-            if (!santaStatusData || !santaStatusData.states) return;
-
-            let currentStatus = "Offline";
-            let nextStatusTime = null;
-            let journeyHasBegun = false;
-
-            for (let i = 0; i < santaStatusData.states.length; i++) {
-                const state = santaStatusData.states[i];
-                if (state.timestamp <= now) {
-                    currentStatus = state.status;
-                    if (currentStatus.toLowerCase() === 'in viaggio') {
-                        journeyHasBegun = true;
-                    }
-                } else {
-                    nextStatusTime = state.timestamp;
-                    break;
-                }
-            }
-            
-            santaRealStatusElement.textContent = currentStatus;
-
-            if (!journeyHasBegun) {
-                if (nextStatusTime) {
-                    countdownElement.textContent = `Prossimo stato: ${getTimeRemaining(nextStatusTime)}`;
-                } else {
-                    countdownElement.textContent = "Attività completate!";
-                }
-            }
-        }
+        function interpolateLongitude(l1, l2, p) { let d = l2 - l1; if (d > 180) d -= 360; else if (d < -180) d += 360; return l1 + d * p; }
 
         function updateSantaPosition() {
+            requestAnimationFrame(updateSantaPosition);
+            if (!santaData) return;
+
             const now = Date.now();
-            updateSantaStatus(now);
-
-            if (!santaData || !santaData.destinations) {
-                requestAnimationFrame(updateSantaPosition);
-                return;
-            };
+            const dest = santaData.destinations;
             
-            const destinations = santaData.destinations;
-
-            if (currentIndex >= destinations.length) {
-                currentDestinationElement.textContent = 'Tutte le fermate completate';
-                nextStopPanel.style.display = 'none';
-                sleighSpeedElement.textContent = '0 km/h';
-                sleighAltitudeElement.textContent = '0 m';
-                const finalPresents = destinations[destinations.length - 1].presentsDelivered || 0;
-                presentsDeliveredElement.textContent = finalPresents.toLocaleString('it-IT');
-                requestAnimationFrame(updateSantaPosition);
+            if (currentIndex >= dest.length) {
+                destTitleEl.textContent = t('lastStop');
+                destNameEl.textContent = t('missionAccomplished');
+                countdownEl.textContent = "";
                 return;
             }
 
-            const currentDestination = destinations[currentIndex];
-            const nextDestination = destinations[currentIndex + 1];
-            const arrivalTimeCurrent = getTimestamp(currentDestination.arrival);
+            const current = dest[currentIndex];
+            const next = dest[currentIndex + 1];
+            const arrivalTimeCurrent = getTimestamp(current.arrival);
+            const departureTimeCurrent = getTimestamp(current.departure);
+            const arrivalTimeNext = next ? getTimestamp(next.arrival) : null;
             
-            if (now >= arrivalTimeCurrent && !currentDestination.visited) {
-                addVisitedMarker(currentDestination.location.lat, currentDestination.location.lng);
-                currentDestination.visited = true;
-            }
-            
-            const departureTimeCurrent = getTimestamp(currentDestination.departure);
-            const arrivalTimeNext = nextDestination ? getTimestamp(nextDestination.arrival) : null;
-            const prevPresents = currentIndex > 0 ? (destinations[currentIndex - 1].presentsDelivered || 0) : 0;
-
-            let currentLat, currentLng;
-            let presentsToShow = prevPresents;
+            let currentLat, currentLng, presentsToShow = 0, countdownText = '', destTitleText = t('currentStop'), destNameText = `${current.city}, ${current.region}`;
             
             if (now < arrivalTimeCurrent) {
-                isMoving = false;
-                currentStopTitleElement.textContent = 'Prossima Fermata';
-                currentLat = currentDestination.location.lat;
-                currentLng = currentDestination.location.lng;
-                sleighSpeedElement.textContent = '0 km/h';
-                sleighAltitudeElement.textContent = '0 m';
-            } 
-            else if (now >= arrivalTimeCurrent && arrivalTimeNext && now < arrivalTimeNext) {
-                const segmentDuration = arrivalTimeNext - arrivalTimeCurrent;
-                const timeIntoSegment = now - arrivalTimeCurrent;
-                const segmentProgress = Math.min(timeIntoSegment / segmentDuration, 1);
-                const startPresents = prevPresents;
-                const endPresents = currentDestination.presentsDelivered || 0;
-                presentsToShow = startPresents + (endPresents - startPresents) * segmentProgress;
-
+                const prev = dest[0];
+                const flightProgress = (now - getTimestamp(prev.departure)) / (arrivalTimeCurrent - getTimestamp(prev.departure));
+                currentLat = prev.location.lat + flightProgress * (current.location.lat - prev.location.lat);
+                currentLng = interpolateLongitude(prev.location.lng, current.location.lng, flightProgress);
+                destTitleText = t('travelingTo');
+                destNameText = `${current.city}, ${current.region}`;
+                presentsToShow = 0;
+                countdownText = t('arrivesIn').replace('{time}', getTimeRemaining(arrivalTimeCurrent));
+            } else if (now >= arrivalTimeCurrent && arrivalTimeNext && now < arrivalTimeNext) {
+                const prevPresents = currentIndex > 0 ? (dest[currentIndex - 1].presentsDelivered || 0) : 0;
                 if (now < departureTimeCurrent) {
-                    isMoving = false;
-                    currentStopTitleElement.textContent = 'Fermata Attuale';
-                    currentLat = currentDestination.location.lat;
-                    currentLng = currentDestination.location.lng;
-                    sleighSpeedElement.textContent = '0 km/h';
-                    sleighAltitudeElement.textContent = '50 m';
-                    if (temperatureElement.textContent === '--') fetchWeather(currentLat, currentLng);
-                    
-                    const cetDeadline = new Date('2025-12-24T08:00:00+01:00').getTime();
-                    
-                    if (now < cetDeadline) {
-                        countdownElement.textContent = `Online tra ${getTimeRemaining(cetDeadline)}`;
-                    } else {
-                        countdownElement.textContent = `Partenza tra ${getTimeRemaining(departureTimeCurrent)}`;
+                    currentLat = current.location.lat;
+                    currentLng = current.location.lng;
+                    presentsToShow = current.presentsDelivered || prevPresents;
+                    countdownText = t('departsIn').replace('{time}', getTimeRemaining(departureTimeCurrent));
+                    if (!pastPositions.find(p => p[0] === currentLat && p[1] === currentLng)) {
+                        pastPositions.push([currentLat, currentLng]);
                     }
-
                 } else {
-                    isMoving = true;
-                    currentStopTitleElement.textContent = 'Ultima Fermata';
+                    destTitleText = t('travelingTo');
+                    destNameText = `${next.city}, ${next.region}`;
                     const flightProgress = (now - departureTimeCurrent) / (arrivalTimeNext - departureTimeCurrent);
-                    currentLat = currentDestination.location.lat + flightProgress * (nextDestination.location.lat - currentDestination.location.lat);
-                    currentLng = interpolateLongitude(currentDestination.location.lng, nextDestination.location.lng, flightProgress);
-                    sleighSpeedElement.textContent = `${Math.floor(800 + Math.random() * 400)} km/h`;
-                    sleighAltitudeElement.textContent = `${Math.floor(9000 + Math.sin(flightProgress * Math.PI) * 1000)} m`;
-                    countdownElement.textContent = `Arrivo tra ${getTimeRemaining(arrivalTimeNext)}`;
+                    currentLat = current.location.lat + flightProgress * (next.location.lat - current.location.lat);
+                    currentLng = interpolateLongitude(current.location.lng, next.location.lng, flightProgress);
+                    presentsToShow = (current.presentsDelivered || prevPresents) + ((next.presentsDelivered || current.presentsDelivered) - (current.presentsDelivered || prevPresents)) * flightProgress;
+                    countdownText = t('arrivesIn').replace('{time}', getTimeRemaining(arrivalTimeNext));
                 }
-            }
-            else if (arrivalTimeNext && now >= arrivalTimeNext) {
-                presentsToShow = currentDestination.presentsDelivered || 0;
+            } else if (arrivalTimeNext && now >= arrivalTimeNext) {
                 currentIndex++;
-                if (destinations[currentIndex]) {
-                    fetchWeather(destinations[currentIndex].location.lat, destinations[currentIndex].location.lng);
-                }
-            }
-            else if (!arrivalTimeNext && now >= arrivalTimeCurrent) {
-                isMoving = false;
-                currentStopTitleElement.textContent = 'Fermata Attuale';
-                currentLat = currentDestination.location.lat;
-                currentLng = currentDestination.location.lng;
-                sleighSpeedElement.textContent = '0 km/h';
-                sleighAltitudeElement.textContent = '50 m';
-                countdownElement.textContent = 'Missione Compiuta!';
-                presentsToShow = currentDestination.presentsDelivered || 0;
-            }
-            
-            nextStopPanel.style.display = isMoving ? 'block' : 'none';
-
-            presentsDeliveredElement.textContent = Math.floor(presentsToShow).toLocaleString('it-IT');
-            currentDestinationElement.textContent = `${currentDestination.city}, ${currentDestination.region}`;
-            if (nextDestination) {
-                nextDestinationElement.textContent = `${nextDestination.city}, ${nextDestination.region}`;
+                return;
             } else {
-                nextDestinationElement.textContent = 'Ultima fermata!';
-            }
-
-            if (!loadingScreenHidden) {
-                const currentStopText = currentDestinationElement.textContent;
-                if (currentStopText !== '--' && currentStopText !== lastStopName) {
-                    lastStopName = currentStopText;
-                    lastStopChangeTime = Date.now();
-                } else if (lastStopName !== '' && Date.now() - lastStopChangeTime > 1000) {
-                    loadingScreen.classList.add('hidden');
-                    loadingScreenHidden = true;
-                }
+                currentLat = current.location.lat;
+                currentLng = current.location.lng;
+                presentsToShow = current.presentsDelivered;
+                destTitleText = t('lastStop');
+                countdownText = t('missionAccomplished');
             }
 
             if (currentLat !== undefined && currentLng !== undefined) {
-                const altitude = isMoving ? EARTH_RADIUS + 4 : EARTH_RADIUS + 0.8;
-                const santaPosition = latLonToVector3(currentLat, currentLng, altitude);
-                sleigh.position.copy(santaPosition);
-
-                if (isMoving && nextDestination) {
-                    const nextPos = latLonToVector3(nextDestination.location.lat, nextDestination.location.lng, altitude);
-                    sleigh.lookAt(nextPos);
-                }
-                sleigh.up = santaPosition.clone().normalize();
+                santaMarker.setLatLng([currentLat, currentLng]);
+                pastPositions.push([currentLat, currentLng]);
+                pathPolyline.setLatLngs(pastPositions);
 
                 if (followSanta) {
-                    const cameraOffset = santaPosition.clone().normalize().multiplyScalar(160);
-                    camera.position.lerp(cameraOffset, 0.05);
-                    camera.lookAt(earth.position);
+                    map.setView([currentLat, currentLng], 5, { animate: true, pan: { duration: 0.5 } });
                 }
             }
 
-            requestAnimationFrame(updateSantaPosition);
+            presentsEl.textContent = Math.floor(presentsToShow).toLocaleString(lang);
+            destTitleEl.textContent = destTitleText;
+            destNameEl.textContent = destNameText;
+            countdownEl.textContent = countdownText;
         }
 
-        // --- Avvio ---
-        init();
+        function setupUI() {
+            document.title = t('title');
+            document.getElementById('presents-delivered').parentElement.querySelector('h3').textContent = t('presents');
+            document.getElementById('destination-panel').querySelector('h2').textContent = t('currentStop');
+            document.getElementById('status-panel').querySelector('h3').textContent = t('currentStatus');
+            followBtn.addEventListener('click', toggleFollow);
+            backBtn.title = t('back');
+            backBtn.addEventListener('click', () => { window.location.href = '/'; });
+        }
 
-        backButton.addEventListener('click', () => window.location.href = '/it');
-        toggleFollowButton.addEventListener('click', toggleFollow);
+        initMap();
+        setupUI();
 
-        // Carica i dati di stato di Babbo Natale
-        santaStatusData = {
-          "date": "24-12-2025",
-          "states": [
-            { "status": "Offline", "timestamp": 1735689600000 },
-            { "status": "Babbo Natale sta controllando i giocattoli", "timestamp": 1766217600000 },
-            { "status": "Sta controllando la lista dei bambini", "timestamp": 1766242800000 },
-            { "status": "Sta dormendo", "timestamp": 1766268000000 },
-            { "status": "Babbo Natale sta preparando i regali", "timestamp": 1766304000000 },
-            { "status": "Sta aggiornando il registro dei bambini", "timestamp": 1766329200000 },
-            { "status": "Sta dormendo", "timestamp": 1766354400000 },
-            { "status": "Babbo Natale sta ispezionando la slitta", "timestamp": 1766390400000 },
-            { "status": "Sta organizzando le renne", "timestamp": 1766415600000 },
-            { "status": "Sta dormendo", "timestamp": 1766440800000 },
-            { "status": "Babbo Natale sta ultimando i preparativi", "timestamp": 1766476800000 },
-            { "status": "Sta verificando i percorsi di consegna", "timestamp": 1766502000000 },
-            { "status": "Sta dormendo", "timestamp": 1766523600000 },
-            { "status": "Babbo Natale si sveglia e si stiracchia, preparandosi per la giornata.", "timestamp": 1766559600000 },
-            { "status": "Babbo Natale si gode una tazza di cioccolata calda vicino al camino.", "timestamp": 1766559900000 },
-            { "status": "Babbo Natale controlla un'ultima volta la lista dei buoni e dei cattivi.", "timestamp": 1766560080000 },
-            { "status": "Babbo Natale rivede il piano di volo con gli elfi nel centro di controllo.", "timestamp": 1766560260000 },
-            { "status": "Babbo Natale supervisiona gli ultimi tocchi ai pacchi nel laboratorio.", "timestamp": 1766560560000 },
-            { "status": "Babbo Natale ispeziona le renne e si assicura che siano ben nutrite.", "timestamp": 1766560860000 },
-            { "status": "Babbo Natale visita le stalle delle renne, offrendo loro una carota.", "timestamp": 1766561160000 },
-            { "status": "Babbo Natale controlla i rapporti meteorologici per tutte le regioni.", "timestamp": 1766561460000 },
-            { "status": "Babbo Natale ha un rapido incontro con Mamma Natale sui protocolli di sicurezza.", "timestamp": 1766561760000 },
-            { "status": "Babbo Natale fa una corsa di prova con la slitta attorno al Polo Nord.", "timestamp": 1766562060000 },
-            { "status": "Babbo Natale si ferma nell'area di carico per controllare il carico della slitta.", "timestamp": 1766562360000 },
-            { "status": "Babbo Natale dà gli ultimi incoraggiamenti a ciascuna delle renne.", "timestamp": 1766562660000 },
-            { "status": "Babbo Natale incontra l'elfo capo per rivedere il programma di consegna.", "timestamp": 1766562960000 },
-            { "status": "Babbo Natale lucida la sua slitta per buona fortuna e un viaggio tranquillo.", "timestamp": 1766563260000 },
-            { "status": "Babbo Natale fa un breve riposo per assicurarsi di essere ben riposato.", "timestamp": 1766563560000 },
-            { "status": "Babbo Natale si gode un pasto festivo con gli elfi e Mamma Natale.", "timestamp": 1766563860000 },
-            { "status": "Babbo Natale legge le lettere dei bambini per ispirazione prima del viaggio.", "timestamp": 1766564160000 },
-            { "status": "Babbo Natale prepara il suo abito e gli stivali per un comfort ottimale.", "timestamp": 1766564460000 },
-            { "status": "Babbo Natale esegue un rapido controllo sul lucchetto magico del suo sacco.", "timestamp": 1766564760000 },
-            { "status": "Babbo Natale rivede le strategie di consegna per le località più difficili.", "timestamp": 1766565060000 },
-            { "status": "Babbo Natale supervisiona le regolazioni delle imbracature delle renne per sicurezza.", "timestamp": 1766565360000 },
-            { "status": "Babbo Natale ascolta canti natalizi per entrare nello spirito delle feste.", "timestamp": 1766565660000 },
-            { "status": "Babbo Natale pianifica possibili rotte alternative per eventuali problemi meteo.", "timestamp": 1766565960000 },
-            { "status": "Babbo Natale controlla il GPS della slitta per verificarne la funzionalità.", "timestamp": 1766566260000 },
-            { "status": "Babbo Natale e gli elfi eseguono un controllo di sicurezza finale sulla slitta.", "timestamp": 1766566560000 },
-            { "status": "Babbo Natale controlla tre volte la lista per assicurarsi che nessun bambino sia dimenticato.", "timestamp": 1766566860000 },
-            { "status": "Babbo Natale ispeziona le sacche di polvere magica per il potenziamento delle renne.", "timestamp": 1766567160000 },
-            { "status": "Babbo Natale incontra il team di comunicazione degli elfi per aggiornamenti di stato.", "timestamp": 1766567460000 },
-            { "status": "Babbo Natale riceve un breve aggiornamento sul traffico aereo globale.", "timestamp": 1766567760000 },
-            { "status": "Babbo Natale testa il suo orologio magico per la dilatazione temporale.", "timestamp": 1766568060000 },
-            { "status": "Babbo Natale pratica qualche 'Oh Oh Oh!' per calore e gioia.", "timestamp": 1766568360000 },
-            { "status": "Babbo Natale legge la lettera di incoraggiamento di Mamma Natale.", "timestamp": 1766568960000 },
-            { "status": "Babbo Natale posiziona la slitta nell'area di lancio.", "timestamp": 1766571360000 },
-            { "status": "Babbo Natale finalmente sale sulla slitta, pronto a partire per il viaggio.", "timestamp": 1766573400000 },
-            { "status": "In viaggio", "timestamp": 1766574000000 },
-            { "status": "Offline", "timestamp": 1766658060000 }
-          ]
-        };
-
-        // Carica i dati delle destinazioni
-        fetch('https://api.npoint.io/c71f47d6f9762105a5d0').then(res => res.json())
-        .then(data => {
-            data.destinations.forEach(d => d.visited = false);
-            santaData = data;
-
-            if (!santaData.destinations || santaData.destinations.length === 0) {
-                throw new Error('Nessuna destinazione trovata.');
-            }
-            
-            updateSantaPosition();
-
-        }).catch(error => {
-            console.error('Errore caricamento dati:', error);
-            santaRealStatusElement.textContent = 'Errore di connessione';
-            loadingScreen.classList.add('hidden');
-        });
+        fetch('https://api.npoint.io/c71f47d6f9762105a5d0')
+            .then(res => res.json())
+            .then(data => {
+                santaData = data;
+                const now = Date.now();
+                currentIndex = santaData.destinations.findIndex(d => now < getTimestamp(d.arrival));
+                if (currentIndex === -1) currentIndex = santaData.destinations.length;
+                else if (currentIndex > 0) {
+                     pastPositions = santaData.destinations.slice(0, currentIndex).map(d => [d.location.lat, d.location.lng]);
+                }
+                loadingScreen.style.opacity = '0';
+                setTimeout(() => loadingScreen.style.display = 'none', 500);
+                updateSantaPosition();
+            }).catch(error => {
+                console.error('Data loading error:', error);
+                loadingScreen.innerHTML = `<p>Error loading data</p>`;
+            });
     </script>
 </body>
 </html>
