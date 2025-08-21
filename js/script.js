@@ -277,6 +277,16 @@ function initGameLocks() {
     }
 }
 
+function openTrackerModal() {
+    const iframe = document.getElementById('tracker-iframe');
+    const newSrc = 'tracker/index.html'; // Use relative path
+    // Check against the full file path to avoid reloading issues
+    if (!iframe.src.endsWith(newSrc)) {
+        iframe.src = newSrc;
+    }
+    openModal('trackerModal');
+}
+
 function openModal(modalId) {
     if (isGameLocked(modalId)) {
         showCustomAlert('gameLocked', 'info');
@@ -298,6 +308,13 @@ function openModal(modalId) {
     if (modalId === 'sorterGameModal' && !sorterGame.isRunning) { sorterGame.showStartScreen(); }
     if (modalId === 'quizGameModal' && !quizGame.isRunning) { quizGame.showStartScreen(); }
     if (modalId === 'g2048GameModal' && !g2048Game.gameStarted) { g2048Game.start(); }
+
+    if (modalId === 'trackerModal') {
+        const audio = document.getElementById('background-music');
+        if (audio && !audio.paused) {
+            audio.pause();
+        }
+    }
 }
 
 function closeModal(modalId) {
@@ -313,6 +330,16 @@ function closeModal(modalId) {
     if (modalId === 'simonGameModal') { simonGame.gameOn = false; }
     if (modalId === 'sorterGameModal') { sorterGame.stop(); }
     if (modalId === 'quizGameModal') { quizGame.isRunning = false; }
+
+    if (modalId === 'trackerModal') {
+        const iframe = document.getElementById('tracker-iframe');
+        iframe.src = 'about:blank'; // Stop the tracker page to save resources
+        const audio = document.getElementById('background-music');
+        const musicToggleBtn = document.getElementById('music-toggle-btn');
+        if (audio && audio.paused && musicToggleBtn.textContent === '🔊') {
+             audio.play();
+        }
+    }
 }
 
 function handleBuildingClick(modalId, element) {
