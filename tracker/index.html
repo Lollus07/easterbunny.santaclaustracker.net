@@ -110,9 +110,18 @@
 
     </style>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/"
+            }
+        }
+    </script>
 </head>
 <body>
     <div id="map"></div>
+    <div id="globe-container" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 2; display: none;"></div>
     <div id="snow-container"></div>
 
     <!-- Overlay Screens -->
@@ -154,9 +163,7 @@
 
     <div id="bottom-nav-wrapper" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-20">
         <div class="controls-container flex gap-3 p-2 bg-black bg-opacity-30 rounded-full">
-            <button id="back-button" class="skeu-button btn-red flex items-center justify-center w-14 h-14 rounded-full text-2xl" title="Indietro">
-                🏠
-            </button>
+            <button id="toggle-3d-button" class="skeu-button btn-gray flex items-center justify-center w-14 h-14 rounded-full text-2xl" title="Modalità 3D">3D</button>
             <button id="toggle-follow-button" class="skeu-button btn-green flex items-center justify-center w-14 h-14 rounded-full text-2xl" title="Disattiva Segui Babbo Natale">🛰️</button>
             <button id="temperature-button" class="skeu-button btn-gray flex items-center justify-center w-14 h-14 rounded-full" title="Temperatura">
                 <p id="santa-temperature" class="text-lg font-bold">--°C</p>
@@ -170,7 +177,10 @@
     </audio>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-    <script>
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
         // Initialize the 2D map
         const map = L.map('map', {
             center: [90, 0], // Centered on the North Pole
@@ -186,6 +196,132 @@
             attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
         }).addTo(map);
 
+        // --- Three.js Setup ---
+        let scene, camera, renderer, controls, earth, clouds, sleigh;
+        const EARTH_RADIUS = 100;
+        let is3DMode = false; // To track the current mode
+        let threeJsInitialized = false; // To track if 3D has been initialized
+        let isFirst3DFrame = true;
+        const globeContainer = document.getElementById('globe-container');
+
+        function initThree() {
+            if (threeJsInitialized) return;
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x000000);
+            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 3000);
+            camera.position.z = 240;
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            globeContainer.appendChild(renderer.domElement);
+
+            scene.add(new THREE.AmbientLight(0xcccccc, 0.8));
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
+            dirLight.position.set(5, 3, 5);
+            scene.add(dirLight);
+
+            controls = new OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.minDistance = 120;
+            controls.maxDistance = 400;
+            controls.addEventListener('start', () => {
+                if (followSanta) {
+                    // User is manually controlling, so disable follow
+                    followSanta = false;
+                    toggleFollowButton.textContent = '🕹️';
+                    toggleFollowButton.title = t('toggleFollowOff');
+                }
+             });
+
+            const textureLoader = new THREE.TextureLoader();
+            earth = new THREE.Mesh(new THREE.SphereGeometry(EARTH_RADIUS, 64, 64), new THREE.MeshPhongMaterial({
+                map: textureLoader.load('https://raw.githubusercontent.com/turban/webgl-earth/master/images/2_no_clouds_4k.jpg'),
+                bumpMap: textureLoader.load('https://raw.githubusercontent.com/turban/webgl-earth/master/images/elev_bump_4k.jpg'),
+                bumpScale: 0.5,
+                specularMap: textureLoader.load('https://raw.githubusercontent.com/turban/webgl-earth/master/images/water_4k.png'),
+                specular: new THREE.Color('grey')
+            }));
+            scene.add(earth);
+
+            clouds = new THREE.Mesh(
+                new THREE.SphereGeometry(EARTH_RADIUS + 1.5, 64, 64),
+                new THREE.MeshPhongMaterial({
+                    map: textureLoader.load('https://raw.githubusercontent.com/turban/webgl-earth/master/images/fair_clouds_4k.png'),
+                    transparent: true, opacity: 0.6
+                })
+            );
+            scene.add(clouds);
+
+            createSleigh();
+            window.addEventListener('resize', onWindowResize, false);
+
+            // Add markers for any stops that were already visited
+            if (santaData?.destinations) {
+                const now = Date.now();
+                santaData.destinations.forEach(dest => {
+                    if (getTimestamp(dest.arrival) <= now) {
+                        addVisitedMarker3D(dest.location.lat, dest.unwrappedLng, dest.city);
+                    }
+                });
+            }
+
+            animate();
+            threeJsInitialized = true;
+        }
+
+        function createSleigh() {
+            sleigh = new THREE.Group();
+            const body = new THREE.Mesh(new THREE.BoxGeometry(4, 2, 8), new THREE.MeshStandardMaterial({ color: 0x981b1b, roughness: 0.5, metalness: 0.3 }));
+            sleigh.add(body);
+            const runnerGeo = new THREE.BoxGeometry(0.5, 0.5, 12);
+            const runnerMat = new THREE.MeshStandardMaterial({ color: 0xb8860b, roughness: 0.3, metalness: 0.9 });
+            const r1 = new THREE.Mesh(runnerGeo, runnerMat); r1.position.set(-2.5, -1, 0); sleigh.add(r1);
+            const r2 = new THREE.Mesh(runnerGeo, runnerMat); r2.position.set(2.5, -1, 0); sleigh.add(r2);
+            const light = new THREE.PointLight(0xff0000, 1.0, 15); light.position.set(0, 0.5, 4.5); sleigh.add(light);
+            const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 16), new THREE.MeshBasicMaterial({ color: 0xff0000, toneMapped: false }));
+            bulb.position.copy(light.position); sleigh.add(bulb);
+            sleigh.scale.set(0.22, 0.22, 0.22);
+            scene.add(sleigh);
+        }
+
+        function onWindowResize() {
+            if (!threeJsInitialized) return;
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function animate() {
+            if (!is3DMode || !threeJsInitialized) return;
+            requestAnimationFrame(animate);
+            clouds.rotation.y += 0.00015;
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        function latLonToVector3(lat, lon, r) {
+            const phi = (90 - lat) * (Math.PI / 180), theta = (lon + 180) * (Math.PI / 180);
+            return new THREE.Vector3(-(r*Math.sin(phi)*Math.cos(theta)), (r*Math.cos(phi)), (r*Math.sin(phi)*Math.sin(theta)));
+        }
+
+        function addVisitedMarker3D(lat, lon, name) {
+            if (visitedLocations3D.has(name)) return;
+            const giftMaterial = new THREE.MeshStandardMaterial({ color: 0xff0000, roughness: 0.7 });
+            const giftGeometry = new THREE.BoxGeometry(1.5, 1.5, 1.5);
+            const marker = new THREE.Mesh(giftGeometry, giftMaterial);
+            marker.position.copy(latLonToVector3(lat, lon, EARTH_RADIUS + 0.75)); // Place it on the surface
+
+            // Rotate the gift slightly to make it look more natural
+            marker.rotation.x = Math.random() * Math.PI;
+            marker.rotation.y = Math.random() * Math.PI;
+
+            earth.add(marker);
+            visitedLocations3D.add(name);
+        }
+
         // --- Global Variables & State ---
         let santaMarker;
         let followSanta = true;
@@ -194,10 +330,11 @@
         let loadingScreenHidden = false;
         let lastStopName = '', lastStopChangeTime = 0;
         let lastWeatherFetchLocation = '';
-        const visitedLocations = new Set();
+        const visitedLocations = new Set(); // For 2D markers
+        const visitedLocations3D = new Set(); // For 3D markers
 
         // --- DOM Elements ---
-        const backButton = document.getElementById('back-button');
+        const toggle3DButton = document.getElementById('toggle-3d-button');
         const toggleFollowButton = document.getElementById('toggle-follow-button');
         const presentsDeliveredElement = document.getElementById('presents-delivered');
         const currentDestinationElement = document.getElementById('current-destination');
@@ -207,6 +344,7 @@
         const santaTemperatureElement = document.getElementById('santa-temperature');
         const loadingScreen = document.getElementById('loading-screen');
         const preflightCountdownScreen = document.getElementById('preflight-countdown-screen');
+        const mapContainer = document.getElementById('map');
 
         // --- Translations (simplified for tracker) ---
         const userLang = navigator.language || navigator.userLanguage;
@@ -219,7 +357,7 @@
                 currentStatus: "Current Status", toggleFollowOn: "Disable Santa Follow", toggleFollowOff: "Enable Santa Follow",
                 back: "Back", temperature: "Temperature", syncing: "Synchronizing with North Pole...",
                 trackingBegins: "Santa Tracking Begins In:", days: "Days", hours: "Hours", minutes: "Minutes", seconds: "Seconds",
-                connectionError: "Connection Error"
+                connectionError: "Connection Error", mode3d: "3D Mode", mode2d: "2D Mode"
             },
             it: {
                 travelingTo: "In Viaggio Verso", currentStop: "Fermata Attuale", departsIn: "Partenza tra {time}",
@@ -228,7 +366,7 @@
                 currentStatus: "Stato Corrente", toggleFollowOn: "Disattiva Segui Babbo Natale", toggleFollowOff: "Attiva Segui Babbo Natale",
                 back: "Indietro", temperature: "Temperatura", syncing: "Sincronizzazione con il Polo Nord...",
                 trackingBegins: "Il monitoraggio di Babbo Natale inizia tra:", days: "Giorni", hours: "Ore", minutes: "Minuti", seconds: "Secondi",
-                connectionError: "Errore di connessione"
+                connectionError: "Errore di connessione", mode3d: "Modalità 3D", mode2d: "Modalità 2D"
             }
         };
         function t(key) { return translations[lang][key] || translations['en'][key]; }
@@ -292,24 +430,57 @@
             document.getElementById('countdown-seconds').textContent = String(Math.floor((d/1000)%60)).padStart(2,'0');
         }
         
-        function addVisitedMarker(lat, lon, name) {
+        function addVisitedMarker2D(lat, lon, name) {
             if (visitedLocations.has(name)) return;
             const giftIcon = L.divIcon({ html: '🎁', className: 'text-2xl', iconSize: [30, 30] });
             L.marker([lat, lon], { icon: giftIcon }).addTo(map).bindTooltip(name);
             visitedLocations.add(name);
         }
+
         function toggleFollow() {
             followSanta = !followSanta;
             toggleFollowButton.textContent = followSanta ? '🛰️' : '🕹️';
             toggleFollowButton.title = followSanta ? t('toggleFollowOn') : t('toggleFollowOff');
-            if (followSanta) {
-                map.dragging.disable();
-                const currentLatLng = santaMarker.getLatLng();
-                map.setView(currentLatLng, 5, { animate: true, pan: { duration: 1 } });
+
+            if (is3DMode) {
+                controls.enabled = !followSanta;
             } else {
-                map.dragging.enable();
+                if (followSanta) {
+                    map.dragging.disable();
+                    if(santaMarker) {
+                       const currentLatLng = santaMarker.getLatLng();
+                       map.setView(currentLatLng, 5, { animate: true, pan: { duration: 1 } });
+                    }
+                } else {
+                    map.dragging.enable();
+                }
             }
         }
+
+        function toggleViewMode() {
+            is3DMode = !is3DMode;
+            if (is3DMode) isFirst3DFrame = true;
+
+            if (is3DMode) {
+                initThree(); // Initialize on first click
+                mapContainer.style.display = 'none';
+                globeContainer.style.display = 'block';
+                toggle3DButton.textContent = '2D';
+                toggle3DButton.title = t('mode2d');
+                controls.enabled = !followSanta; // Sync controls state
+                animate(); // Restart animation loop
+            } else {
+                mapContainer.style.display = 'block';
+                globeContainer.style.display = 'none';
+                toggle3DButton.textContent = '3D';
+                toggle3DButton.title = t('mode3d');
+                map.dragging.disable(); // Keep consistent with followSanta state
+                 if (!followSanta) {
+                    map.dragging.enable();
+                }
+            }
+        }
+
         async function fetchAndUpdateTemperature(lat, lon) {
             const apiUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(2)}&longitude=${lon.toFixed(2)}&current_weather=true`;
             try {
@@ -336,9 +507,9 @@
             document.getElementById('presents-title').textContent = t('presentsDelivered');
             document.getElementById('status-title').textContent = t('currentStatus');
             currentDestinationElement.textContent = t('loading');
-            backButton.title = t('back');
             toggleFollowButton.title = t('toggleFollowOn');
             document.getElementById('temperature-button').title = t('temperature');
+            toggle3DButton.title = t('mode3d');
         }
 
         function updateSantaStatus(now) {
@@ -361,7 +532,10 @@
                 if (!preflightCountdownScreen.classList.contains('hidden')) preflightCountdownScreen.classList.add('hidden');
             }
 
-            if (!santaData?.destinations) { requestAnimationFrame(updateSantaPosition); return; };
+            if (!santaData?.destinations) {
+                requestAnimationFrame(updateSantaPosition);
+                return;
+            };
             
             const dest = santaData.destinations;
             let currentLat, currentLng, presentsToShow = 0, countdownText = '', destTitleText = '--', destNameText = t('loading');
@@ -378,8 +552,10 @@
                 const arrivalTimeCurrent = getTimestamp(current.arrival);
                 
                 if (now >= arrivalTimeCurrent) {
-                    // MODIFICA: Usa unwrappedLng anche per i marker dei regali
-                    addVisitedMarker(current.location.lat, current.unwrappedLng, current.city);
+                    addVisitedMarker2D(current.location.lat, current.unwrappedLng, current.city);
+                    if (threeJsInitialized) {
+                        addVisitedMarker3D(current.location.lat, current.unwrappedLng, current.city);
+                    }
                 }
                 
                 const departureTimeCurrent = getTimestamp(current.departure);
@@ -395,7 +571,6 @@
                     const flightProgress = (now - journeyStart) / (getTimestamp(firstStop.arrival) - journeyStart);
                     currentLat = 90 + flightProgress * (firstStop.location.lat - 90);
                     
-                    // Linear interpolation on unwrapped longitudes
                     const startLng = 0; // North Pole
                     const endLng = firstStop.unwrappedLng;
                     currentLng = startLng + flightProgress * (endLng - startLng);
@@ -410,7 +585,7 @@
                     if (now < departureTimeCurrent) {
                         destTitleText = t('currentStop');
                         currentLat = current.location.lat; 
-                        currentLng = current.unwrappedLng; // Use unwrapped Lng
+                        currentLng = current.unwrappedLng;
                         if (now >= cetDeadline) countdownText = t('departsIn').replace('{time}', getTimeRemaining(departureTimeCurrent));
                     } else {
                         destTitleText = t('travelingTo');
@@ -418,7 +593,6 @@
                         const flightProgress = (now - departureTimeCurrent) / (arrivalTimeNext - departureTimeCurrent);
                         currentLat = current.location.lat + flightProgress * (next.location.lat - current.location.lat);
                         
-                        // Linear interpolation on unwrapped longitudes
                         const startLng = current.unwrappedLng;
                         const endLng = next.unwrappedLng;
                         currentLng = startLng + flightProgress * (endLng - startLng);
@@ -434,17 +608,15 @@
                 else if (!arrivalTimeNext && now >= arrivalTimeCurrent) {
                     destTitleText = t('lastStop');
                     currentLat = current.location.lat; 
-                    currentLng = current.unwrappedLng; // Use unwrapped Lng
+                    currentLng = current.unwrappedLng;
                     countdownText = t('missionAccomplished');
                     presentsToShow = current.presentsDelivered || 0;
                 }
             }
 
             if (!loadingScreenHidden && destNameText !== t('loading')) {
-                if (destNameText !== lastStopName) { lastStopName = destNameText; lastStopChangeTime = Date.now(); } 
-                else if (lastStopName !== '' && Date.now() - lastStopChangeTime > 1000) {
-                    loadingScreen.classList.add('hidden'); loadingScreenHidden = true;
-                }
+                loadingScreen.classList.add('hidden');
+                loadingScreenHidden = true;
             }
 
             if (loadingScreenHidden) {
@@ -458,11 +630,39 @@
                     lastWeatherFetchLocation = destNameText;
                 }
             }
+
             if (currentLat !== undefined && currentLng !== undefined) {
+                // Update 2D map
                 const newLatLng = [currentLat, currentLng];
                 santaMarker.setLatLng(newLatLng);
-                if (followSanta) {
+                if (followSanta && !is3DMode) {
                     map.setView(newLatLng, 5, { animate: true, pan: { duration: 1 } });
+                }
+
+                // Update 3D map
+                if (threeJsInitialized) {
+                    const isMoving = (destTitleText === t('travelingTo'));
+                    const altitude = isMoving ? EARTH_RADIUS + 4 : EARTH_RADIUS + 1; // Lowered altitude
+                    const santaPosition = latLonToVector3(currentLat, currentLng, altitude);
+                    sleigh.position.copy(santaPosition);
+
+                    if (isMoving && dest[currentIndex]) {
+                        const nextDest = dest[currentIndex + 1] || dest[currentIndex];
+                        const nextPos = latLonToVector3(nextDest.location.lat, nextDest.unwrappedLng, altitude);
+                        sleigh.lookAt(nextPos);
+                    }
+                    sleigh.up = santaPosition.clone().normalize();
+
+                    if (followSanta && is3DMode) {
+                        const cameraOffset = santaPosition.clone().normalize().multiplyScalar(160); // Zoomed out a bit
+                        if (isFirst3DFrame) {
+                            camera.position.copy(cameraOffset);
+                            isFirst3DFrame = false;
+                        } else {
+                            camera.position.lerp(cameraOffset, 0.05);
+                        }
+                        camera.lookAt(earth.position);
+                    }
                 }
             }
             requestAnimationFrame(updateSantaPosition);
@@ -471,7 +671,7 @@
         function main() {
             updateUIText();
             createSnowflakes();
-            createSantaMarker();
+            createSantaMarker(); // 2D
             initMusic();
             
             // Set initial follow mode state
@@ -479,26 +679,23 @@
             toggleFollowButton.textContent = '🛰️';
             toggleFollowButton.title = t('toggleFollowOn');
             
-            backButton.addEventListener('click', () => window.location.href = '/');
+            toggle3DButton.addEventListener('click', toggleViewMode);
             toggleFollowButton.addEventListener('click', toggleFollow);
 
             fetch('https://api.npoint.io/c71f47d6f9762105a5d0').then(res => res.json())
             .then(data => {
                 if (!data.destinations?.length) throw new Error('No destinations found.');
                 
-                // Pre-process longitudes for smooth wrapping across the date line
-                let lastUnwrappedLng = 0; // Start at North Pole (longitude 0)
+                let lastUnwrappedLng = 0;
                 data.destinations.forEach(dest => {
                     const l1 = lastUnwrappedLng;
                     const l2 = dest.location.lng;
-                    // Find the closest equivalent longitude to the previous one
                     const k = Math.round((l1 - l2) / 360);
                     dest.unwrappedLng = l2 + 360 * k;
                     lastUnwrappedLng = dest.unwrappedLng;
                 });
                 
                 santaData = data;
-                // Start the loop
                 updateSantaPosition();
             }).catch(error => {
                 console.error('Errore caricamento dati:', error);
