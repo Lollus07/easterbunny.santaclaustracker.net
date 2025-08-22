@@ -216,7 +216,7 @@
             renderer.setSize(window.innerWidth, window.innerHeight);
             renderer.setPixelRatio(window.devicePixelRatio);
             globeContainer.appendChild(renderer.domElement);
-
+            
             scene.add(new THREE.AmbientLight(0xcccccc, 0.8));
             const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
             dirLight.position.set(5, 3, 5);
@@ -227,7 +227,7 @@
             controls.dampingFactor = 0.05;
             controls.minDistance = 120;
             controls.maxDistance = 400;
-            controls.addEventListener('start', () => {
+            controls.addEventListener('start', () => { 
                 if (followSanta) {
                     // User is manually controlling, so disable follow
                     followSanta = false;
@@ -254,10 +254,10 @@
                 })
             );
             scene.add(clouds);
-
+            
             createSleigh();
             window.addEventListener('resize', onWindowResize, false);
-
+            
             // Add markers for any stops that were already visited
             if (santaData?.destinations) {
                 const now = Date.now();
@@ -271,7 +271,7 @@
             animate();
             threeJsInitialized = true;
         }
-
+        
         function createSleigh() {
             sleigh = new THREE.Group();
             const body = new THREE.Mesh(new THREE.BoxGeometry(4, 2, 8), new THREE.MeshStandardMaterial({ color: 0x981b1b, roughness: 0.5, metalness: 0.3 }));
@@ -309,15 +309,8 @@
 
         function addVisitedMarker3D(lat, lon, name) {
             if (visitedLocations3D.has(name)) return;
-            const giftMaterial = new THREE.MeshStandardMaterial({ color: 0xff0000, roughness: 0.7 });
-            const giftGeometry = new THREE.BoxGeometry(1.5, 1.5, 1.5);
-            const marker = new THREE.Mesh(giftGeometry, giftMaterial);
-            marker.position.copy(latLonToVector3(lat, lon, EARTH_RADIUS + 0.75)); // Place it on the surface
-
-            // Rotate the gift slightly to make it look more natural
-            marker.rotation.x = Math.random() * Math.PI;
-            marker.rotation.y = Math.random() * Math.PI;
-
+            const marker = new THREE.Mesh(new THREE.SphereGeometry(0.6, 16, 16), new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0xffd700, emissiveIntensity: 0.5 }));
+            marker.position.copy(latLonToVector3(lat, lon, EARTH_RADIUS + 0.2));
             earth.add(marker);
             visitedLocations3D.add(name);
         }
@@ -460,7 +453,7 @@
         function toggleViewMode() {
             is3DMode = !is3DMode;
             if (is3DMode) isFirst3DFrame = true;
-
+            
             if (is3DMode) {
                 initThree(); // Initialize on first click
                 mapContainer.style.display = 'none';
@@ -532,9 +525,9 @@
                 if (!preflightCountdownScreen.classList.contains('hidden')) preflightCountdownScreen.classList.add('hidden');
             }
 
-            if (!santaData?.destinations) {
-                requestAnimationFrame(updateSantaPosition);
-                return;
+            if (!santaData?.destinations) { 
+                requestAnimationFrame(updateSantaPosition); 
+                return; 
             };
             
             const dest = santaData.destinations;
@@ -615,7 +608,7 @@
             }
 
             if (!loadingScreenHidden && destNameText !== t('loading')) {
-                loadingScreen.classList.add('hidden');
+                loadingScreen.classList.add('hidden'); 
                 loadingScreenHidden = true;
             }
 
