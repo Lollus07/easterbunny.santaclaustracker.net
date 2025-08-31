@@ -1,6 +1,25 @@
 // --- Global State ---
 let currentLang = 'en'; // Default language
 let translations = {}; // Will be loaded from JSON
+let db; // Firestore instance
+
+// --- Firebase Initialization ---
+function initializeFirebase() {
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+        apiKey: "AIzaSyD8g39UjyWUmgDob9U-cV-fEHz-kuEfVyg",
+        authDomain: "online-61f3e.firebaseapp.com",
+        projectId: "online-61f3e",
+        storageBucket: "online-61f3e.firebasestorage.app",
+        messagingSenderId: "562620298372",
+        appId: "1:562620298372:web:af42a9d41bc62f58b9bed1",
+        measurementId: "G-TZM1Q5TBD3"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+}
 
 // --- Main Initialization ---
 document.addEventListener('DOMContentLoaded', async () => {
@@ -39,6 +58,7 @@ async function loadTranslations(lang) {
 }
 
 function initApp() {
+    initializeFirebase();
     // This function will contain all the initializations that depend on translations
     initMusic();
     createSnow();
@@ -405,24 +425,87 @@ function showCustomAlert(messageKey, type = 'success') {
 }
 
 // --- Post Office ---
-function sendLetter() {
-    const emailInput = document.getElementById('user-email');
+async function sendLetter() {
     const letterInput = document.getElementById('letter-text');
-    if (!emailInput || !letterInput) return;
+    if (!letterInput) return;
 
-    const userEmail = emailInput.value.trim();
     const letterText = letterInput.value.trim();
-    if (userEmail === '' || !/^\S+@\S+\.\S+$/.test(userEmail)) {
-        showCustomAlert('invalidEmail', 'error'); return;
-    }
+
     if (letterText === '') {
-        showCustomAlert('emptyLetter', 'error'); return;
+        showCustomAlert('emptyLetter', 'error');
+        return;
     }
-    const subject = translations.letterSubject;
-    const body = `${translations.letterFrom}: ${userEmail}\n\n---\n\n${letterText}`;
-    window.location.href = `mailto:support@santaclaustracker.net?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    showCustomAlert("openingMail");
-    letterInput.value = ''; emailInput.value = '';
+
+    const sendButton = document.querySelector('#postOfficeModal button[onclick="sendLetter()"]');
+    sendButton.disabled = true;
+    sendButton.textContent = translations.sending || 'Sending...';
+
+    try {
+        const docRef = await db.collection('letterine').add({
+            text: letterText,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            lang: currentLang
+        });
+
+        letterInput.value = '';
+        closeModal('postOfficeModal');
+
+        document.getElementById('letter-id-display').textContent = docRef.id;
+        openModal('showIdModal');
+    } catch (error) {
+        console.error("Error adding document: ", error);
+        showCustomAlert('letterError', 'error');
+    } finally {
+        sendButton.disabled = false;
+        sendButton.textContent = translations.sendLetter || 'Send Letter';
+    }
+}
+
+async function checkReply() {
+    const idInput = document.getElementById('letter-id-input');
+    const letterId = idInput.value.trim();
+
+    if (!letterId) {
+        return; // Or show a specific alert
+    }
+
+    const displayArea = document.getElementById('reply-display-area');
+    const originalLetterText = document.getElementById('original-letter-text');
+    const replyText = document.getElementById('reply-text');
+    const noReplyYet = document.getElementById('no-reply-yet');
+    const notFoundError = document.getElementById('letter-not-found');
+    const checkButton = document.querySelector('#checkReplyModal button[onclick="checkReply()"]');
+
+    checkButton.disabled = true;
+    displayArea.classList.add('hidden');
+    notFoundError.classList.add('hidden');
+
+    try {
+        const docRef = db.collection('letterine').doc(letterId);
+        const docSnap = await docRef.get();
+
+        if (docSnap.exists) {
+            const data = docSnap.data();
+            originalLetterText.textContent = data.text;
+
+            if (data.reply) {
+                replyText.textContent = data.reply;
+                replyText.classList.remove('hidden');
+                noReplyYet.classList.add('hidden');
+            } else {
+                replyText.classList.add('hidden');
+                noReplyYet.classList.remove('hidden');
+            }
+            displayArea.classList.remove('hidden');
+        } else {
+            notFoundError.classList.remove('hidden');
+        }
+    } catch (error) {
+        console.error("Error checking reply: ", error);
+        notFoundError.classList.remove('hidden'); // Show generic not found for security
+    } finally {
+        checkButton.disabled = false;
+    }
 }
 
 // --- News & Stables ---
