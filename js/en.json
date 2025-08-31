@@ -43,6 +43,7 @@
     "yourEmail": "Your Email:",
     "letterPlaceholder": "Dear Santa...",
     "sendLetter": "Send Letter",
+    "sending": "Sending...",
     "newsTitle": "North Pole News",
     "newEdition": "New Edition",
     "newsEdition": "Monday Edition, {date}",
@@ -112,6 +113,8 @@
         "invalidEmail": "Please enter a valid email.",
         "emptyLetter": "You can't send an empty letter!",
         "openingMail": "Opening your mail client...",
+        "letterSent": "Letter sent successfully!",
+        "letterError": "Error sending letter. Please try again.",
         "newsUpdated": "The news is already up to date!",
         "musicError": "Could not play music.",
         "gameLocked": "This game will unlock in November!"

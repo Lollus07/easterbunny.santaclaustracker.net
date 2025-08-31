@@ -43,6 +43,7 @@
     "yourEmail": "La tua Email:",
     "letterPlaceholder": "Caro Babbo Natale...",
     "sendLetter": "Invia Lettera",
+    "sending": "Invio in corso...",
     "newsTitle": "Notizie dal Polo Nord",
     "newEdition": "Nuova Edizione",
     "newsEdition": "Edizione di Lunedì, {date}",
@@ -112,6 +113,8 @@
         "invalidEmail": "Per favore, inserisci un'email valida.",
         "emptyLetter": "Non puoi inviare una letterina vuota!",
         "openingMail": "Stiamo aprendo il tuo programma di posta!",
+        "letterSent": "Letterina inviata con successo!",
+        "letterError": "Errore durante l'invio della letterina. Riprova.",
         "newsUpdated": "Le notizie sono già aggiornate!",
         "musicError": "Impossibile riprodurre la musica.",
         "gameLocked": "Questo gioco si sbloccherà a Novembre!"

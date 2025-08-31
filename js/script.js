@@ -1,6 +1,25 @@
 // --- Global State ---
 let currentLang = 'en'; // Default language
 let translations = {}; // Will be loaded from JSON
+let db; // Firestore instance
+
+// --- Firebase Initialization ---
+function initializeFirebase() {
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+        apiKey: "AIzaSyD8g39UjyWUmgDob9U-cV-fEHz-kuEfVyg",
+        authDomain: "online-61f3e.firebaseapp.com",
+        projectId: "online-61f3e",
+        storageBucket: "online-61f3e.firebasestorage.app",
+        messagingSenderId: "562620298372",
+        appId: "1:562620298372:web:af42a9d41bc62f58b9bed1",
+        measurementId: "G-TZM1Q5TBD3"
+    };
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+}
 
 // --- Main Initialization ---
 document.addEventListener('DOMContentLoaded', async () => {
@@ -39,6 +58,7 @@ async function loadTranslations(lang) {
 }
 
 function initApp() {
+    initializeFirebase();
     // This function will contain all the initializations that depend on translations
     initMusic();
     createSnow();
@@ -405,24 +425,47 @@ function showCustomAlert(messageKey, type = 'success') {
 }
 
 // --- Post Office ---
-function sendLetter() {
+async function sendLetter() {
     const emailInput = document.getElementById('user-email');
     const letterInput = document.getElementById('letter-text');
     if (!emailInput || !letterInput) return;
 
     const userEmail = emailInput.value.trim();
     const letterText = letterInput.value.trim();
+
     if (userEmail === '' || !/^\S+@\S+\.\S+$/.test(userEmail)) {
-        showCustomAlert('invalidEmail', 'error'); return;
+        showCustomAlert('invalidEmail', 'error');
+        return;
     }
     if (letterText === '') {
-        showCustomAlert('emptyLetter', 'error'); return;
+        showCustomAlert('emptyLetter', 'error');
+        return;
     }
-    const subject = translations.letterSubject;
-    const body = `${translations.letterFrom}: ${userEmail}\n\n---\n\n${letterText}`;
-    window.location.href = `mailto:support@santaclaustracker.net?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    showCustomAlert("openingMail");
-    letterInput.value = ''; emailInput.value = '';
+
+    const sendButton = document.querySelector('#postOfficeModal button[onclick="sendLetter()"]');
+    sendButton.disabled = true;
+    sendButton.textContent = translations.sending || 'Sending...';
+
+
+    try {
+        await db.collection('letterine').add({
+            email: userEmail,
+            text: letterText,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            lang: currentLang
+        });
+
+        showCustomAlert('letterSent', 'success');
+        emailInput.value = '';
+        letterInput.value = '';
+        closeModal('postOfficeModal');
+    } catch (error) {
+        console.error("Error adding document: ", error);
+        showCustomAlert('letterError', 'error');
+    } finally {
+        sendButton.disabled = false;
+        sendButton.textContent = translations.sendLetter || 'Send Letter';
+    }
 }
 
 // --- News & Stables ---
