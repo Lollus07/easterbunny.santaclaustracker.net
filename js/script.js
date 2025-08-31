@@ -426,17 +426,11 @@ function showCustomAlert(messageKey, type = 'success') {
 
 // --- Post Office ---
 async function sendLetter() {
-    const emailInput = document.getElementById('user-email');
     const letterInput = document.getElementById('letter-text');
-    if (!emailInput || !letterInput) return;
+    if (!letterInput) return;
 
-    const userEmail = emailInput.value.trim();
     const letterText = letterInput.value.trim();
 
-    if (userEmail === '' || !/^\S+@\S+\.\S+$/.test(userEmail)) {
-        showCustomAlert('invalidEmail', 'error');
-        return;
-    }
     if (letterText === '') {
         showCustomAlert('emptyLetter', 'error');
         return;
@@ -446,17 +440,14 @@ async function sendLetter() {
     sendButton.disabled = true;
     sendButton.textContent = translations.sending || 'Sending...';
 
-
     try {
         await db.collection('letterine').add({
-            email: userEmail,
             text: letterText,
             createdAt: firebase.firestore.FieldValue.serverTimestamp(),
             lang: currentLang
         });
 
         showCustomAlert('letterSent', 'success');
-        emailInput.value = '';
         letterInput.value = '';
         closeModal('postOfficeModal');
     } catch (error) {
