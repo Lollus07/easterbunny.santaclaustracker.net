@@ -441,21 +441,70 @@ async function sendLetter() {
     sendButton.textContent = translations.sending || 'Sending...';
 
     try {
-        await db.collection('letterine').add({
+        const docRef = await db.collection('letterine').add({
             text: letterText,
             createdAt: firebase.firestore.FieldValue.serverTimestamp(),
             lang: currentLang
         });
 
-        showCustomAlert('letterSent', 'success');
         letterInput.value = '';
         closeModal('postOfficeModal');
+
+        document.getElementById('letter-id-display').textContent = docRef.id;
+        openModal('showIdModal');
     } catch (error) {
         console.error("Error adding document: ", error);
         showCustomAlert('letterError', 'error');
     } finally {
         sendButton.disabled = false;
         sendButton.textContent = translations.sendLetter || 'Send Letter';
+    }
+}
+
+async function checkReply() {
+    const idInput = document.getElementById('letter-id-input');
+    const letterId = idInput.value.trim();
+
+    if (!letterId) {
+        return; // Or show a specific alert
+    }
+
+    const displayArea = document.getElementById('reply-display-area');
+    const originalLetterText = document.getElementById('original-letter-text');
+    const replyText = document.getElementById('reply-text');
+    const noReplyYet = document.getElementById('no-reply-yet');
+    const notFoundError = document.getElementById('letter-not-found');
+    const checkButton = document.querySelector('#checkReplyModal button[onclick="checkReply()"]');
+
+    checkButton.disabled = true;
+    displayArea.classList.add('hidden');
+    notFoundError.classList.add('hidden');
+
+    try {
+        const docRef = db.collection('letterine').doc(letterId);
+        const docSnap = await docRef.get();
+
+        if (docSnap.exists) {
+            const data = docSnap.data();
+            originalLetterText.textContent = data.text;
+
+            if (data.reply) {
+                replyText.textContent = data.reply;
+                replyText.classList.remove('hidden');
+                noReplyYet.classList.add('hidden');
+            } else {
+                replyText.classList.add('hidden');
+                noReplyYet.classList.remove('hidden');
+            }
+            displayArea.classList.remove('hidden');
+        } else {
+            notFoundError.classList.remove('hidden');
+        }
+    } catch (error) {
+        console.error("Error checking reply: ", error);
+        notFoundError.classList.remove('hidden'); // Show generic not found for security
+    } finally {
+        checkButton.disabled = false;
     }
 }
 
