@@ -489,7 +489,7 @@ async function checkReply() {
             originalLetterText.textContent = data.text;
 
             if (data.reply) {
-                replyText.textContent = data.reply;
+                replyText.innerHTML = data.reply;
                 replyText.classList.remove('hidden');
                 noReplyYet.classList.add('hidden');
             } else {
