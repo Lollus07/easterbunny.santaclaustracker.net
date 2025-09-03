@@ -654,15 +654,15 @@
         </div>
     </div>
 
-    <div id="checkReplyModal" class="hidden fixed inset-0 modal-backdrop flex items-center justify-center z-50 p-4">
-        <div class="modal-content text-gray-800 p-8 rounded-lg max-w-md w-full">
+    <div id="checkReplyModal" class="hidden fixed inset-0 modal-backdrop flex items-center justify-center z-50">
+        <div class="modal-content text-gray-800 p-8 w-screen h-screen">
             <h2 class="title-font text-3xl font-bold mb-4 text-center text-gray-800" data-key="checkReplyTitle">Check for a Reply</h2>
             <p class="mb-4 text-center" data-key="checkReplyDesc">Enter your letter ID below to see if Santa has replied.</p>
             <div class="mb-4">
                 <label for="letter-id-input" class="block mb-1 font-semibold text-gray-700" data-key="yourLetterId">Your Letter ID:</label>
                 <input type="text" id="letter-id-input" class="w-full p-2 border-2 border-gray-400 rounded-md bg-gray-100 shadow-inner" placeholder="Paste your ID here...">
             </div>
-            <div id="reply-display-area" class="hidden mt-4 p-4 bg-green-100 border border-green-200 rounded-lg">
+            <div id="reply-display-area" class="hidden mt-4 p-4 bg-green-100 border border-green-200 rounded-lg overflow-y-auto christmas-scrollbar" style="max-height: 50vh;">
                  <h3 class="font-bold text-lg" data-key="yourLetterTitle">Your Letter:</h3>
                  <p id="original-letter-text" class="mb-4 whitespace-pre-wrap"></p>
                  <h3 class="font-bold text-lg" data-key="santasReplyTitle">Santa's Reply:</h3>
