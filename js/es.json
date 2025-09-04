@@ -148,5 +148,9 @@
         "51": { "headline": "¡Todo está Listo!", "body": "El momento casi ha llegado. Se ha envuelto el último regalo, se ha atado el último lazo. El trineo está cargado y los renos patean el suelo, listos para partir. Papá Noel se está poniendo su traje rojo y revisando la lista por última vez. ¡La espera ha terminado!" },
         "52": { "headline": "¡Misión Cumplida!", "body": "Con las primeras luces del alba, el trineo aterrizó suavemente en el Polo Norte. ¡Misión cumplida! Se ha entregado cada regalo. Papá Noel, cansado pero feliz, disfruta de una taza de chocolate caliente. Para él, los renos y los elfos, es hora de un largo y merecido descanso." },
         "default": { "headline": "Todo Tranquilo en el Polo Norte", "body": "Durante este tiempo, el Polo Norte es un oasis de paz. Papá Noel se dedica a su afición, la escultura en hielo, mientras que los elfos disfrutan de sus vacaciones, jugando con bolas de nieve y organizando torneos de patinaje. Es un merecido descanso antes de que todo vuelva a empezar." }
-    }
+    },
+    "notFoundTitle": "¡Página no encontrada!",
+    "notFoundOops": "🎅 ¡Vaya! Parece que esta página se ha perdido en la nieve. 🎄",
+    "notFoundMessage": "No te preocupes, le ocurre hasta a los mejores elfos.",
+    "notFoundButton": "Volver al pueblo"
 }
