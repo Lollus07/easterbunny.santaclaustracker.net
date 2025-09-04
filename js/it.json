@@ -161,5 +161,9 @@
         "51": { "headline": "Tutto è Pronto!", "body": "Il momento è quasi arrivato. L'ultimo regalo è stato impacchettato, l'ultimo fiocco è stato legato. La slitta è carica e le renne scalpitano, pronte a partire. Babbo Natale sta indossando il suo abito rosso e controllando la lista per l'ultima volta. L'attesa è finita!" },
         "52": { "headline": "Missione Compiuta!", "body": "Alle prime luci dell'alba, la slitta è atterrata dolcemente al Polo Nord. La missione è compiuta! Ogni regalo è stato consegnato. Babbo Natale, stanco ma felice, si sta godendo una tazza di cioccolata calda. Per lui, le renne e gli elfi, è tempo di un lungo e meritato riposo." },
         "default": { "headline": "Tutto tranquillo al Polo Nord", "body": "Durante questo periodo, il Polo Nord è un'oasi di pace. Babbo Natale si dedica al suo hobby, la scultura su ghiaccio, mentre gli elfi si godono le vacanze, giocando a palle di neve e organizzando tornei di pattinaggio. È un meritato riposo prima che tutto ricominci." }
-    }
+    },
+    "notFoundTitle": "Pagina Non Trovata!",
+    "notFoundOops": "🎅 Ops! Sembra che questa pagina si sia persa nella neve. 🎄",
+    "notFoundMessage": "Non preoccuparti, succede anche ai migliori elfi.",
+    "notFoundButton": "Torna al villaggio"
 }
