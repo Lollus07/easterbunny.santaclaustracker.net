@@ -148,5 +148,9 @@
         "51": { "headline": "Tout est Prêt !", "body": "Le moment est presque arrivé. Le dernier cadeau a été emballé, le dernier nœud a été fait. Le traîneau est chargé et les rennes piaffent d'impatience, prêts à partir. Le Père Noël enfile son costume rouge et vérifie la liste une dernière fois. L'attente est terminée !" },
         "52": { "headline": "Mission Accomplie !", "body": "Aux premières lueurs de l'aube, le traîneau a atterri en douceur au Pôle Nord. Mission accomplie ! Chaque cadeau a été livré. Le Père Noël, fatigué mais heureux, savoure une tasse de chocolat chaud. Pour lui, les rennes et les elfes, il est temps de prendre un long et repos bien mérité." },
         "default": { "headline": "Tout est Calme au Pôle Nord", "body": "Pendant cette période, le Pôle Nord est une oasis de paix. Le Père Noël se consacre à son passe-temps, la sculpture sur glace, tandis que les elfes profitent de leurs vacances, jouant aux boules de neige et organisant des tournois de patinage. C'est un repos bien mérité avant que tout ne recommence." }
-    }
+    },
+    "notFoundTitle": "Page non trouvée !",
+    "notFoundOops": "🎅 Oups ! Il semble que cette page se soit perdue dans la neige. 🎄",
+    "notFoundMessage": "Ne vous inquiétez pas, cela arrive même aux meilleurs elfes.",
+    "notFoundButton": "Retourner au village"
 }
