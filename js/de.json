@@ -148,5 +148,9 @@
         "51": { "headline": "Alles ist bereit!", "body": "Der Moment ist fast gekommen. Das letzte Geschenk wurde verpackt, die letzte Schleife gebunden. Der Schlitten ist beladen und die Rentiere scharren mit den Hufen, bereit zum Aufbruch. Der Weihnachtsmann zieht seinen roten Anzug an und überprüft die Liste ein letztes Mal. Das Warten hat ein Ende!" },
         "52": { "headline": "Mission erfüllt!", "body": "Im ersten Morgengrauen landete der Schlitten sanft am Nordpol. Mission erfüllt! Jedes Geschenk wurde zugestellt. Der Weihnachtsmann, müde aber glücklich, genießt eine Tasse heiße Schokolade. Für ihn, die Rentiere und die Elfen ist es Zeit für eine lange und wohlverdiente Ruhe." },
         "default": { "headline": "Alles ruhig am Nordpol", "body": "Während dieser Zeit ist der Nordpol eine Oase des Friedens. Der Weihnachtsmann widmet sich seinem Hobby, der Eisskulptur, während die Elfen ihren Urlaub genießen, mit Schneebällen spielen und Eislaufturniere organisieren. Es ist eine wohlverdiente Pause, bevor alles wieder von vorne beginnt." }
-    }
+    },
+    "notFoundTitle": "Seite nicht gefunden!",
+    "notFoundOops": "🎅 Hoppla! Diese Seite scheint im Schnee verloren gegangen zu sein. 🎄",
+    "notFoundMessage": "Keine Sorge, das passiert selbst den besten Elfen.",
+    "notFoundButton": "Zurück zum Dorf"
 }
