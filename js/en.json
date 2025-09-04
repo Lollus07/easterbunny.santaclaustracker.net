@@ -161,5 +161,9 @@
         "51": { "headline": "Everything is Ready!", "body": "The moment has almost arrived. The last gift has been wrapped, the last bow has been tied. The sleigh is loaded and the reindeer are pawing the ground, ready to go. Santa is putting on his red suit and checking the list one last time. The wait is over!" },
         "52": { "headline": "Mission Accomplished!", "body": "At the first light of dawn, the sleigh landed gently at the North Pole. Mission accomplished! Every gift has been delivered. Santa, tired but happy, is enjoying a cup of hot chocolate. For him, the reindeer, and the elves, it's time for a long and well-deserved rest." },
         "default": { "headline": "All Quiet at the North Pole", "body": "During this time, the North Pole is an oasis of peace. Santa is dedicated to his hobby, ice sculpting, while the elves enjoy their vacation, playing with snowballs and organizing skating tournaments. It's a well-deserved rest before it all starts again." }
-    }
+    },
+    "notFoundTitle": "Page Not Found!",
+    "notFoundOops": "🎅 Oops! It looks like this page got lost in the snow. 🎄",
+    "notFoundMessage": "Don't worry, it happens to the best of elves.",
+    "notFoundButton": "Return to the Village"
 }
