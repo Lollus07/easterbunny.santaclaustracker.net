@@ -110,14 +110,7 @@
 
     </style>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
-    <script type="importmap">
-        {
-            "imports": {
-                "three": "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.module.js",
-                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.128.0/examples/jsm/"
-            }
-        }
-    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/cesium/1.133.0/Widgets/widgets.css" rel="stylesheet">
 </head>
 <body>
     <div id="map"></div>
@@ -177,9 +170,8 @@
     </audio>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-    <script type="module">
-        import * as THREE from 'three';
-        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cesium/1.133.0/Cesium.js"></script>
+    <script>
 
         // Initialize the 2D map
         const map = L.map('map', {
@@ -196,68 +188,45 @@
             attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
         }).addTo(map);
 
-        // --- Three.js Setup ---
-        let scene, camera, renderer, controls, earth, clouds, sleigh;
-        const EARTH_RADIUS = 100;
+        // --- CesiumJS Setup ---
+        let viewer;
+        let sleighEntity;
         let is3DMode = false; // To track the current mode
-        let threeJsInitialized = false; // To track if 3D has been initialized
-        let isFirst3DFrame = true;
+        let cesiumInitialized = false; // To track if 3D has been initialized
         const globeContainer = document.getElementById('globe-container');
 
-        function initThree() {
-            if (threeJsInitialized) return;
+        function initCesium() {
+            if (cesiumInitialized) return;
 
-            scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x000000);
-            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 3000);
-            camera.position.z = 240;
+            viewer = new Cesium.Viewer('globe-container', {
+                animation: false,
+                baseLayerPicker: false,
+                fullscreenButton: false,
+                geocoder: false,
+                homeButton: false,
+                infoBox: false,
+                sceneModePicker: false,
+                selectionIndicator: false,
+                timeline: false,
+                navigationHelpButton: false
+                //imageryProvider: Cesium.createWorldImagery(),
+                //terrainProvider: Cesium.createWorldTerrain()
+            });
 
-            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(window.devicePixelRatio);
-            globeContainer.appendChild(renderer.domElement);
-            
-            scene.add(new THREE.AmbientLight(0xcccccc, 0.8));
-            const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
-            dirLight.position.set(5, 3, 5);
-            scene.add(dirLight);
+            viewer.scene.globe.enableLighting = true;
 
-            controls = new OrbitControls(camera, renderer.domElement);
-            controls.enableDamping = true;
-            controls.dampingFactor = 0.05;
-            controls.minDistance = 120;
-            controls.maxDistance = 400;
-            controls.addEventListener('start', () => { 
-                if (followSanta) {
-                    // User is manually controlling, so disable follow
+            // Disable follow mode when user interacts with the camera
+            viewer.camera.moveStart.addEventListener(() => {
+                if (is3DMode && followSanta) {
                     followSanta = false;
                     toggleFollowButton.textContent = '🕹️';
                     toggleFollowButton.title = t('toggleFollowOff');
+                    viewer.trackedEntity = undefined;
                 }
-             });
+            });
 
-            const textureLoader = new THREE.TextureLoader();
-            earth = new THREE.Mesh(new THREE.SphereGeometry(EARTH_RADIUS, 64, 64), new THREE.MeshPhongMaterial({
-                map: textureLoader.load('https://raw.githubusercontent.com/turban/webgl-earth/master/images/2_no_clouds_4k.jpg'),
-                bumpMap: textureLoader.load('https://raw.githubusercontent.com/turban/webgl-earth/master/images/elev_bump_4k.jpg'),
-                bumpScale: 0.5,
-                specularMap: textureLoader.load('https://raw.githubusercontent.com/turban/webgl-earth/master/images/water_4k.png'),
-                specular: new THREE.Color('grey')
-            }));
-            scene.add(earth);
-
-            clouds = new THREE.Mesh(
-                new THREE.SphereGeometry(EARTH_RADIUS + 1.5, 64, 64),
-                new THREE.MeshPhongMaterial({
-                    map: textureLoader.load('https://raw.githubusercontent.com/turban/webgl-earth/master/images/fair_clouds_4k.png'),
-                    transparent: true, opacity: 0.6
-                })
-            );
-            scene.add(clouds);
-            
             createSleigh();
-            window.addEventListener('resize', onWindowResize, false);
-            
+
             // Add markers for any stops that were already visited
             if (santaData?.destinations) {
                 const now = Date.now();
@@ -268,50 +237,46 @@
                 });
             }
 
-            animate();
-            threeJsInitialized = true;
+            cesiumInitialized = true;
         }
         
+        // 3D Sleigh model "ropdolfo the reindeer and santa's sleigh" by aayala2606
+        // is licensed under Creative Commons Attribution
+        // http://creativecommons.org/licenses/by/4.0/
+        // Source: https://sketchfab.com/3d-models/ropdolfo-the-reindeer-and-santas-sleigh-1b3a4a2ebb694640a9a33e7aef189214
         function createSleigh() {
-            sleigh = new THREE.Group();
-            const body = new THREE.Mesh(new THREE.BoxGeometry(4, 2, 8), new THREE.MeshStandardMaterial({ color: 0x981b1b, roughness: 0.5, metalness: 0.3 }));
-            sleigh.add(body);
-            const runnerGeo = new THREE.BoxGeometry(0.5, 0.5, 12);
-            const runnerMat = new THREE.MeshStandardMaterial({ color: 0xb8860b, roughness: 0.3, metalness: 0.9 });
-            const r1 = new THREE.Mesh(runnerGeo, runnerMat); r1.position.set(-2.5, -1, 0); sleigh.add(r1);
-            const r2 = new THREE.Mesh(runnerGeo, runnerMat); r2.position.set(2.5, -1, 0); sleigh.add(r2);
-            const light = new THREE.PointLight(0xff0000, 1.0, 15); light.position.set(0, 0.5, 4.5); sleigh.add(light);
-            const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 16), new THREE.MeshBasicMaterial({ color: 0xff0000, toneMapped: false }));
-            bulb.position.copy(light.position); sleigh.add(bulb);
-            sleigh.scale.set(0.22, 0.22, 0.22);
-            scene.add(sleigh);
-        }
-
-        function onWindowResize() {
-            if (!threeJsInitialized) return;
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        }
-
-        function animate() {
-            if (!is3DMode || !threeJsInitialized) return;
-            requestAnimationFrame(animate);
-            clouds.rotation.y += 0.00015;
-            controls.update();
-            renderer.render(scene, camera);
-        }
-
-        function latLonToVector3(lat, lon, r) {
-            const phi = (90 - lat) * (Math.PI / 180), theta = (lon + 180) * (Math.PI / 180);
-            return new THREE.Vector3(-(r*Math.sin(phi)*Math.cos(theta)), (r*Math.cos(phi)), (r*Math.sin(phi)*Math.sin(theta)));
+            const modelUri = 'https://files.catbox.moe/vtdomy.glb';
+            sleighEntity = viewer.entities.add({
+                name: 'Sleigh',
+                position: Cesium.Cartesian3.fromDegrees(0, 90, 500000), // Start at North Pole, high altitude
+                model: {
+                    uri: modelUri,
+                    minimumPixelSize: 128,
+                    scale: 2000.0
+                }
+            });
         }
 
         function addVisitedMarker3D(lat, lon, name) {
             if (visitedLocations3D.has(name)) return;
-            const marker = new THREE.Mesh(new THREE.SphereGeometry(0.6, 16, 16), new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0xffd700, emissiveIntensity: 0.5 }));
-            marker.position.copy(latLonToVector3(lat, lon, EARTH_RADIUS + 0.2));
-            earth.add(marker);
+            viewer.entities.add({
+                name: name,
+                position: Cesium.Cartesian3.fromDegrees(lon, lat),
+                point: {
+                    pixelSize: 8,
+                    color: Cesium.Color.GOLD,
+                    outlineColor: Cesium.Color.BLACK,
+                    outlineWidth: 1
+                },
+                label: {
+                    text: name,
+                    font: '12pt Mountains of Christmas',
+                    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+                    outlineWidth: 2,
+                    verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+                    pixelOffset: new Cesium.Cartesian2(0, -9)
+                }
+            });
             visitedLocations3D.add(name);
         }
 
@@ -435,9 +400,10 @@
             toggleFollowButton.textContent = followSanta ? '🛰️' : '🕹️';
             toggleFollowButton.title = followSanta ? t('toggleFollowOn') : t('toggleFollowOff');
 
-            if (is3DMode) {
-                controls.enabled = !followSanta;
-            } else {
+            // For 3D mode, the follow logic is handled within the updateSantaPosition loop
+            // by setting viewer.trackedEntity.
+            // For 2D mode, we handle it here.
+            if (!is3DMode) {
                 if (followSanta) {
                     map.dragging.disable();
                     if(santaMarker) {
@@ -452,17 +418,20 @@
 
         function toggleViewMode() {
             is3DMode = !is3DMode;
-            if (is3DMode) isFirst3DFrame = true;
             
             if (is3DMode) {
-                initThree(); // Initialize on first click
+                initCesium(); // Initialize on first click
                 mapContainer.style.display = 'none';
                 globeContainer.style.display = 'block';
                 toggle3DButton.textContent = '2D';
                 toggle3DButton.title = t('mode2d');
-                controls.enabled = !followSanta; // Sync controls state
-                animate(); // Restart animation loop
+                if (followSanta) {
+                    viewer.trackedEntity = sleighEntity;
+                }
             } else {
+                if (viewer) {
+                    viewer.trackedEntity = undefined; // Stop tracking when switching to 2D
+                }
                 mapContainer.style.display = 'block';
                 globeContainer.style.display = 'none';
                 toggle3DButton.textContent = '3D';
@@ -546,7 +515,7 @@
                 
                 if (now >= arrivalTimeCurrent) {
                     addVisitedMarker2D(current.location.lat, current.unwrappedLng, current.city);
-                    if (threeJsInitialized) {
+                    if (cesiumInitialized) {
                         addVisitedMarker3D(current.location.lat, current.unwrappedLng, current.city);
                     }
                 }
@@ -633,28 +602,35 @@
                 }
 
                 // Update 3D map
-                if (threeJsInitialized) {
+                if (cesiumInitialized && sleighEntity) {
                     const isMoving = (destTitleText === t('travelingTo'));
-                    const altitude = isMoving ? EARTH_RADIUS + 4 : EARTH_RADIUS + 1; // Lowered altitude
-                    const santaPosition = latLonToVector3(currentLat, currentLng, altitude);
-                    sleigh.position.copy(santaPosition);
+                    const altitude = isMoving ? 250000 : 50000; // Altitude in meters
+                    const santaPosition = Cesium.Cartesian3.fromDegrees(currentLng, currentLat, altitude);
+                    sleighEntity.position = santaPosition;
 
-                    if (isMoving && dest[currentIndex]) {
-                        const nextDest = dest[currentIndex + 1] || dest[currentIndex];
-                        const nextPos = latLonToVector3(nextDest.location.lat, nextDest.unwrappedLng, altitude);
-                        sleigh.lookAt(nextPos);
+                    if (isMoving && dest[currentIndex + 1]) {
+                        const nextDest = dest[currentIndex + 1];
+                        const nextPosition = Cesium.Cartesian3.fromDegrees(nextDest.unwrappedLng, nextDest.location.lat, altitude);
+                        const velocity = Cesium.Cartesian3.subtract(nextPosition, santaPosition, new Cesium.Cartesian3());
+                        Cesium.Cartesian3.normalize(velocity, velocity);
+
+                        const up = Cesium.Cartesian3.normalize(santaPosition, new Cesium.Cartesian3());
+                        const east = Cesium.Cartesian3.cross(Cesium.Cartesian3.UNIT_Z, up, new Cesium.Cartesian3());
+                        const north = Cesium.Cartesian3.cross(up, east, new Cesium.Cartesian3());
+                        
+                        const heading = Cesium.Math.toDegrees(Math.atan2(Cesium.Cartesian3.dot(velocity, east), Cesium.Cartesian3.dot(velocity, north)));
+                        const pitch = 0;
+                        const roll = 0;
+
+                        const hpr = new Cesium.HeadingPitchRoll(Cesium.Math.toRadians(heading), pitch, roll);
+                        const orientation = Cesium.Transforms.headingPitchRollQuaternion(santaPosition, hpr);
+                        sleighEntity.orientation = orientation;
                     }
-                    sleigh.up = santaPosition.clone().normalize();
 
                     if (followSanta && is3DMode) {
-                        const cameraOffset = santaPosition.clone().normalize().multiplyScalar(160); // Zoomed out a bit
-                        if (isFirst3DFrame) {
-                            camera.position.copy(cameraOffset);
-                            isFirst3DFrame = false;
-                        } else {
-                            camera.position.lerp(cameraOffset, 0.05);
-                        }
-                        camera.lookAt(earth.position);
+                        viewer.trackedEntity = sleighEntity;
+                    } else if (!followSanta && is3DMode) {
+                        viewer.trackedEntity = undefined; // Untrack
                     }
                 }
             }
