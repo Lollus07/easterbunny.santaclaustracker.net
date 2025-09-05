@@ -220,6 +220,9 @@
             });
 
             viewer.scene.globe.enableLighting = true;
+            
+            // Set camera FOV to 120 degrees
+            viewer.camera.frustum.fov = Cesium.Math.toRadians(120.0);
 
 
             createSleigh();
