@@ -286,6 +286,7 @@
         let loadingScreenHidden = false;
         let lastStopName = '', lastStopChangeTime = 0;
         let lastWeatherFetchLocation = '';
+        let userEtaMinutes = Infinity;
         const visitedLocations = new Set(); // For 2D markers
         const visitedLocations3D = new Set(); // For 3D markers
 
@@ -313,7 +314,10 @@
                 currentStatus: "Current Status", toggleFollowOn: "Disable Santa Follow", toggleFollowOff: "Enable Santa Follow",
                 back: "Back", temperature: "Temperature", syncing: "Synchronizing with North Pole...",
                 trackingBegins: "Santa Tracking Begins In:", days: "Days", hours: "Hours", minutes: "Minutes", seconds: "Seconds",
-                connectionError: "Connection Error", mode3d: "3D Mode", mode2d: "2D Mode"
+                connectionError: "Connection Error", mode3d: "3D Mode", mode2d: "2D Mode",
+                distanceFromYou: "Distance from you",
+                distanceTraveled: "Distance Traveled",
+                distanceFormat: "{dist} km"
             },
             it: {
                 travelingTo: "In Viaggio Verso", currentStop: "Fermata Attuale", departsIn: "Partenza tra {time}",
@@ -322,10 +326,65 @@
                 currentStatus: "Stato Corrente", toggleFollowOn: "Disattiva Segui Babbo Natale", toggleFollowOff: "Attiva Segui Babbo Natale",
                 back: "Indietro", temperature: "Temperatura", syncing: "Sincronizzazione con il Polo Nord...",
                 trackingBegins: "Il monitoraggio di Babbo Natale inizia tra:", days: "Giorni", hours: "Ore", minutes: "Minuti", seconds: "Secondi",
-                connectionError: "Errore di connessione", mode3d: "Modalità 3D", mode2d: "Modalità 2D"
+                connectionError: "Errore di connessione", mode3d: "Modalità 3D", mode2d: "Modalità 2D",
+                distanceFromYou: "Distanza da te",
+                distanceTraveled: "Distanza Percorsa",
+                distanceFormat: "{dist} km"
             }
         };
         function t(key) { return translations[lang][key] || translations['en'][key]; }
+
+        function haversineDistance(coords1, coords2) {
+            function toRad(x) { return x * Math.PI / 180; }
+            const R = 6371; // km
+            const dLat = toRad(coords2.lat - coords1.lat);
+            const dLon = toRad(coords2.lng - coords1.lng);
+            const lat1 = toRad(coords1.lat);
+            const lat2 = toRad(coords2.lat);
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                      Math.sin(dLon / 2) * Math.sin(dLon / 2) * Math.cos(lat1) * Math.cos(lat2); 
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)); 
+            return R * c;
+        }
+
+        function calculateTotalDistanceTraveled(now, dest, currentIndex) {
+            if (!dest || dest.length === 0) return 0;
+            
+            let totalDistance = 0;
+            const northPole = { lat: 90, lng: 0 };
+            
+            const firstStop = dest[0];
+            const journeyStart = cetDeadline;
+            const arrivalTimeFirst = getTimestamp(firstStop.arrival);
+
+            if (now < journeyStart) return 0; // Not started yet
+
+            if (now < arrivalTimeFirst) {
+                const flightProgress = (now - journeyStart) / (arrivalTimeFirst - journeyStart);
+                return haversineDistance(northPole, {lat: firstStop.location.lat, lng: firstStop.unwrappedLng}) * flightProgress;
+            }
+            
+            totalDistance += haversineDistance(northPole, {lat: firstStop.location.lat, lng: firstStop.unwrappedLng});
+
+            for (let i = 0; i < currentIndex - 1; i++) {
+                const start = dest[i];
+                const end = dest[i+1];
+                totalDistance += haversineDistance({lat: start.location.lat, lng: start.unwrappedLng}, {lat: end.location.lat, lng: end.unwrappedLng});
+            }
+            
+            const current = dest[currentIndex];
+            if (current) {
+                const departureTimeCurrent = getTimestamp(current.departure);
+                const next = dest[currentIndex + 1];
+                if (now > departureTimeCurrent && next) {
+                    const arrivalTimeNext = getTimestamp(next.arrival);
+                    const flightProgress = (now - departureTimeCurrent) / (arrivalTimeNext - departureTimeCurrent);
+                    totalDistance += haversineDistance({lat: current.location.lat, lng: current.unwrappedLng}, {lat: next.location.lat, lng: next.unwrappedLng}) * flightProgress;
+                }
+            }
+            
+            return totalDistance;
+        }
 
         // --- Santa Status Data (from old tracker) ---
         const santaStatusData_en = {"states":[{"status":"Offline","timestamp":1735689600000},{"status":"Checking toys","timestamp":1766217600000},{"status":"Checking list","timestamp":1766242800000},{"status":"Sleeping","timestamp":1766268000000},{"status":"Preparing gifts","timestamp":1766304000000},{"status":"Updating log","timestamp":1766329200000},{"status":"Sleeping","timestamp":1766354400000},{"status":"Inspecting sleigh","timestamp":1766390400000},{"status":"Organizing reindeer","timestamp":1766415600000},{"status":"Sleeping","timestamp":1766440800000},{"status":"Final preparations","timestamp":1766476800000},{"status":"Verifying routes","timestamp":1766502000000},{"status":"Sleeping","timestamp":1766523600000},{"status":"Waking up","timestamp":1766559600000},{"status":"Hot chocolate","timestamp":1766559900000},{"status":"Final list check","timestamp":1766560080000},{"status":"Flight plan","timestamp":1766560260000},{"status":"Supervising packages","timestamp":1766560560000},{"status":"Reindeer inspection","timestamp":1766560860000},{"status":"Visiting stables","timestamp":1766561160000},{"status":"Weather check","timestamp":1766561460000},{"status":"Safety briefing","timestamp":1766561760000},{"status":"Test run","timestamp":1766562060000},{"status":"Cargo check","timestamp":1766562360000},{"status":"Encouraging reindeer","timestamp":1766562660000},{"status":"Delivery schedule","timestamp":1766562960000},{"status":"Polishing sleigh","timestamp":1766563260000},{"status":"Brief rest","timestamp":1766563560000},{"status":"Festive meal","timestamp":1766563860000},{"status":"Reading letters","timestamp":1766564160000},{"status":"Preparing suit","timestamp":1766564460000},{"status":"Checking sack","timestamp":1766564760000},{"status":"Delivery strategies","timestamp":1766565060000},{"status":"Adjusting harnesses","timestamp":1766565360000},{"status":"Listening to carols","timestamp":1766565660000},{"status":"Planning alt. routes","timestamp":1766565960000},{"status":"GPS check","timestamp":1766566260000},{"status":"Final check","timestamp":1766566560000},{"status":"Triple checking list","timestamp":1766566860000},{"status":"Magic dust inspection","timestamp":1766567160000},{"status":"Status updates","timestamp":1766567460000},{"status":"Traffic update","timestamp":1766567760000},{"status":"Magic watch test","timestamp":1766568060000},{"status":"Practicing 'Ho Ho Ho!'","timestamp":1766568360000},{"status":"Letter from Mrs. Claus","timestamp":1766568960000},{"status":"Positioning sleigh","timestamp":1766571360000},{"status":"Boarding sleigh","timestamp":1766573400000},{"status":"On The Move","timestamp":1766574000000},{"status":"Offline","timestamp":1766658060000}]};
@@ -585,11 +644,13 @@
                 }
             }
 
-            if (closestSegment.etaMinutes < 0) {
+            userEtaMinutes = closestSegment.etaMinutes; // Update global ETA
+
+            if (userEtaMinutes < 0) {
                  etaPanel.classList.add('hidden');
             } else {
                 etaPanel.classList.remove('hidden');
-                userEtaElement.textContent = formatEtaMessage(closestSegment.etaMinutes);
+                userEtaElement.textContent = formatEtaMessage(userEtaMinutes);
             }
         }
 
@@ -640,13 +701,16 @@
                     destTitleText = t('travelingTo');
                     const firstStop = dest[0];
                     const journeyStart = cetDeadline;
-                    const flightProgress = (now - journeyStart) / (getTimestamp(firstStop.arrival) - journeyStart);
+                    const flightProgress = Math.min(Math.max((now - journeyStart) / (getTimestamp(firstStop.arrival) - journeyStart), 0), 1);
                     currentLat = 90 + flightProgress * (firstStop.location.lat - 90);
                     
                     const startLng = 0; // North Pole
                     const endLng = firstStop.unwrappedLng;
                     currentLng = startLng + flightProgress * (endLng - startLng);
                     
+                    const firstStopPresents = firstStop.presentsDelivered || 0;
+                    presentsToShow = firstStopPresents * flightProgress;
+
                     countdownText = t('arrivesIn').replace('{time}', getTimeRemaining(getTimestamp(firstStop.arrival)));
                 } 
                 else if (now >= arrivalTimeCurrent && arrivalTimeNext && now < arrivalTimeNext) {
@@ -697,7 +761,29 @@
                 currentDestinationElement.textContent = destNameText;
                 countdownElement.textContent = countdownText;
                 presentsDeliveredElement.textContent = Math.floor(presentsToShow).toLocaleString(lang);
-                santaStatusDisplayElement.textContent = currentStatus;
+                
+                const isTraveling = (destTitleText === t('travelingTo'));
+                const statusTitleElement = document.getElementById('status-title');
+
+                if (isTraveling && userLocation && currentLat !== undefined && currentLng !== undefined) {
+                    if (userEtaMinutes < 0) {
+                        // Santa has passed the user
+                        statusTitleElement.textContent = t('distanceTraveled');
+                        const totalDist = calculateTotalDistanceTraveled(now, dest, currentIndex);
+                        santaStatusDisplayElement.textContent = t('distanceFormat').replace('{dist}', Math.round(totalDist));
+                    } else {
+                        // Santa is on the way
+                        statusTitleElement.textContent = t('distanceFromYou');
+                        const santaLocation = { lat: currentLat, lng: currentLng };
+                        const distance = haversineDistance(userLocation, santaLocation);
+                        santaStatusDisplayElement.textContent = t('distanceFormat').replace('{dist}', Math.round(distance));
+                    }
+                } else {
+                    // Not traveling or no user location
+                    statusTitleElement.textContent = t('currentStatus');
+                    santaStatusDisplayElement.textContent = currentStatus;
+                }
+
                 if (destNameText !== lastWeatherFetchLocation && currentLat !== undefined) {
                     fetchAndUpdateTemperature(currentLat, currentLng);
                     lastWeatherFetchLocation = destNameText;
