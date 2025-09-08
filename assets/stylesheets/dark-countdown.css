@@ -1,0 +1,124 @@
+/*  Easter Bunny Tracker (track.easterbunny.cc) CSS Assets v5.5.1
+    Copyright (C) 2021  track.easterbunny.cc
+
+    track.easterbunny.cc is free software: you can redistribute it and/or modify
+    it under the terms of the GNU Affero General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    track.easterbunny.cc is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU Affero General Public License for more details.
+
+    You should have received a copy of the GNU Affero General Public License
+    along with track.easterbunny.cc.  If not, see <https://www.gnu.org/licenses/>.
+*/
+
+/*
+    Source code is available at https://gitlab.com/track-easterbunny-cc/tebcc
+    License is available at https://track.easterbunny.cc/license
+*/
+
+/* Color has shifted from pure white to #eee */
+.top-card {
+    background-color: #313131;
+    color: #eee !important;
+}
+
+.top-card-nobg {
+    color: #eee !important;
+}
+
+.btn-stack {
+    background-color: #ffffff;
+    color: #212529 !important;
+    box-shadow: rgba(0, 0, 0, 0.3) 0px 1px 4px -1px;
+}
+
+
+.list-group-item-action {
+    color: #e3e3e3
+}
+
+.styledhr {
+    border-top: 1px solid rgba(255, 255, 255, 0.9)
+}
+
+.btn.btn-secondary {
+    color: #aeaeae
+}
+
+.btn.btn-secondary:hover {
+    color: #aeaeae
+}
+
+a {
+    color: #00b9a8
+}
+
+a:hover {
+    color: #009f91
+}
+
+code {
+    color: #76d0fb
+}
+
+/* .btn-left:active {
+    background-color: #353535;
+    border: 1px solid #ffffff;
+}
+
+.btn-left:hover:focus {
+    background-color: #353535;
+    border: 1px solid #ffffff;
+}
+
+.btn-left:focus {
+    background-color: #353535;
+    border: 1px solid #ffffff;
+}
+
+.btn-left:active:focus {
+    background-color: #353535;
+    border: 1px solid #ffffff;
+} */
+
+.btn-left:active:hover {
+    background-color: hsl(0, 0%, 90%);
+    border-color: hsl(0, 0%, 90%);
+}
+
+.btn-left:hover:focus {
+    background-color: hsl(0, 0%, 90%);
+    border-color: hsl(0, 0%, 90%);
+}
+
+.btn-left:active {
+    background-color: hsl(0, 0%, 100%);
+    border-color: hsl(0, 0%, 100%);
+}
+
+.btn-left:focus {
+    background-color: hsl(0, 0%, 100%);
+    border-color: hsl(0, 0%, 100%);
+}
+
+.btn-left:active:focus {
+    background-color: hsl(0, 0%, 100%);
+    border-color: hsl(0, 0%, 100%);
+}
+
+.btn-left:hover {
+    background-color: hsl(0, 0%, 90%);
+    border-color: hsl(0, 0%, 90%);
+}
+
+.close, .close:hover, .close:focus {
+    color: #fbfbfb;
+}
+
+.defaultZoom {
+    color: #eee
+}
