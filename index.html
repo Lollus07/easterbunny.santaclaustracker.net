@@ -1282,6 +1282,7 @@ function switchNextStop() {
 }
 
 function monitorIters() {
+  ts = Math.floor(new Date().getTime() / 1000);
   var iters_raw = ts - routedata['destinations'][(datarow - 1).toString()]['unixarrival']
   iters = Math.floor(iters_raw);
   if (iters % 60 == 0) {
