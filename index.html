@@ -396,7 +396,7 @@ if (browser_name == "Chrome" || browser_name == "Chromium") {
 moment.locale(navigator.language)
 
 // BEGIN ENVIRONMENT VARIABLES
-var ptstart_ts = 0
+var ptstart_ts = 1775293200
 var endrow = 897
 var endrow_plusone = 898
 var home_stop = "Easter Bunny's Workshop"
@@ -532,10 +532,10 @@ function getParams(name, url) {
 
 // Depending on current times, run redirections to other pages.
 
-var ts = 1775293300;
+var ts = Math.floor(new Date().getTime() / 1000);
 
 if (ts < ptstart_ts) {
-  // window.location.replace("/countdown/")
+  window.location.replace("/countdown/")
 }
 
 
@@ -1140,7 +1140,6 @@ $(function () {
   }
 
   if (full_os.includes("macOS 10.16")) {
-    $("#macos11-warn-lsunavail").show()
     $("#macos11-warn-geoapi").show()
   }
 
@@ -2069,7 +2068,6 @@ function resetMap(forcedoption) {
 
 // Code for when the page comes into and out of view to make sure that our iterations are where they need to be
 
-/*
 function vischange() {
     if (document.hidden) {
         clearInterval(updatemarker_interval);
@@ -2085,9 +2083,7 @@ function vischange() {
         $.getJSON("/assets/routes/route.json", callback)
     }
 }
-*/
 
-/*
 function vischange_appearance() {
   // Change the appearance if changed on another page.
   var local_appearance = localStorage.getItem("appearance")
@@ -2155,7 +2151,6 @@ window.onpageshow = function(event) {
     vischange_appearance()
   }
 }
-*/
 
 function ptcountdown() {
   var timeleft = routedata['destinations'][pt_endrow]['unixarrival'] - ts
