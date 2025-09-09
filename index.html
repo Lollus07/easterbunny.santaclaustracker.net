@@ -396,7 +396,7 @@ if (browser_name == "Chrome" || browser_name == "Chromium") {
 moment.locale(navigator.language)
 
 // BEGIN ENVIRONMENT VARIABLES
-var ptstart_ts = 1775293200
+var ptstart_ts = 0
 var endrow = 897
 var endrow_plusone = 898
 var home_stop = "Easter Bunny's Workshop"
@@ -532,7 +532,7 @@ function getParams(name, url) {
 
 // Depending on current times, run redirections to other pages.
 
-var ts = (new Date()).getTime() / 1000;
+var ts = 1775293300;
 
 if (ts < ptstart_ts) {
   // window.location.replace("/countdown/")
@@ -1397,9 +1397,9 @@ function trigger() {
     updateDTmetric(startDistance)
     updateSPmetric(speed)
     updateDFYmetric()
-    nextstop_interval = setInterval(updateNextStop, 100)
+    nextstop_interval = setInterval(updateNextStop, 1000)
     updatebaskets_interval = setInterval(updateBaskets, 200)
-    updatemarker_interval = setInterval(updateMarker, 100)
+    updatemarker_interval = setInterval(updateMarker, 1000)
   } else {
     var message = routedata['destinations'][(datarow - 1).toString()]['city']
     seconds = routedata['destinations'][datarow.toString()]['unixarrival'] - routedata['destinations'][(datarow - 1).toString()]['unixarrival']
@@ -1694,11 +1694,14 @@ function ebarrival_updatetime() {
 }
 
 function callback(json) {
+  console.log("callback function started");
   if (json == "Request timed out") {
     $("#nextstop").html("Failed to load data. Try refreshing the page.")
     return
   }
+  console.log("parsing route data");
   routedata = JSON.parse(JSON.stringify(json))
+  console.log("route data parsed");
   for (var i = 0; i <= endrow; i++) {
     if (routedata['destinations'][i.toString()]['unixarrival'] < ts) {
       continue;
@@ -1706,6 +1709,7 @@ function callback(json) {
       break;
     }
   }
+  console.log("datarow calculated: " + i);
   // Datarow is offset by 1 here - Meaning 1 as the datarow in reality would be the first index of the route data file (0)
   datarow = i
   // Handle if tracking is done.
@@ -1821,9 +1825,9 @@ function callback(json) {
     ebarrival_showafter = true
     ebarrival_calculate()
     itercheck_interval = setInterval(monitorIters, 40)
-    nextstop_interval = setInterval(updateNextStop, 100)
+    nextstop_interval = setInterval(updateNextStop, 1000)
     updatebaskets_interval = setInterval(updateBaskets, 200)
-    updatemarker_interval = setInterval(updateMarker, 100)
+    updatemarker_interval = setInterval(updateMarker, 1000)
     sleepDetect_interval = setInterval(sleepDetect, 1000)
    } else {
     // PT ready code to run.
@@ -2065,6 +2069,7 @@ function resetMap(forcedoption) {
 
 // Code for when the page comes into and out of view to make sure that our iterations are where they need to be
 
+/*
 function vischange() {
     if (document.hidden) {
         clearInterval(updatemarker_interval);
@@ -2080,7 +2085,9 @@ function vischange() {
         $.getJSON("/assets/routes/route.json", callback)
     }
 }
+*/
 
+/*
 function vischange_appearance() {
   // Change the appearance if changed on another page.
   var local_appearance = localStorage.getItem("appearance")
@@ -2148,6 +2155,7 @@ window.onpageshow = function(event) {
     vischange_appearance()
   }
 }
+*/
 
 function ptcountdown() {
   var timeleft = routedata['destinations'][pt_endrow]['unixarrival'] - ts
