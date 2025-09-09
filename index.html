@@ -396,7 +396,7 @@ if (browser_name == "Chrome" || browser_name == "Chromium") {
 moment.locale(navigator.language)
 
 // BEGIN ENVIRONMENT VARIABLES
-var ptstart_ts = 0
+var ptstart_ts = 1775293200
 var endrow = 897
 var endrow_plusone = 898
 var home_stop = "Easter Bunny's Workshop"
@@ -1399,7 +1399,7 @@ function trigger() {
     updateDFYmetric()
     nextstop_interval = setInterval(updateNextStop, 100)
     updatebaskets_interval = setInterval(updateBaskets, 200)
-    updatemarker_interval = setInterval(updateMarker, 1000)
+    updatemarker_interval = setInterval(updateMarker, 100)
   } else {
     var message = routedata['destinations'][(datarow - 1).toString()]['city']
     seconds = routedata['destinations'][datarow.toString()]['unixarrival'] - routedata['destinations'][(datarow - 1).toString()]['unixarrival']
@@ -1823,7 +1823,7 @@ function callback(json) {
     itercheck_interval = setInterval(monitorIters, 40)
     nextstop_interval = setInterval(updateNextStop, 100)
     updatebaskets_interval = setInterval(updateBaskets, 200)
-    updatemarker_interval = setInterval(updateMarker, 1000)
+    updatemarker_interval = setInterval(updateMarker, 100)
     sleepDetect_interval = setInterval(sleepDetect, 1000)
    } else {
     // PT ready code to run.
@@ -2067,9 +2067,18 @@ function resetMap(forcedoption) {
 
 function vischange() {
     if (document.hidden) {
-        return;
+        clearInterval(updatemarker_interval);
+        clearInterval(nextstop_interval);
+        clearInterval(updatebaskets_interval);
+        clearInterval(itercheck_interval);
+        clearInterval(sleepDetect_interval);
+    } else {
+        // When the tab becomes visible again, we need to re-initialize the tracker
+        // to ensure it's at the correct position.
+        // We can do this by calling the main callback function again.
+        // This is a bit of a hack, but it's better than a full page reload.
+        $.getJSON("/assets/routes/route.json", callback)
     }
-    window.location.reload();
 }
 
 function vischange_appearance() {
