@@ -38,7 +38,7 @@
 }
 
 .basket-icon {
-    background-image: url("/assets/icons/basket-128x128-black-2.png");
+    background-image: url("/assets/icons/basket-128.png");
     background-size: cover;
     display: inline-block;
     position: relative;

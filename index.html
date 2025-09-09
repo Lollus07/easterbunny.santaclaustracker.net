@@ -2,8 +2,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <!--
-    Easter Bunny Tracker 2021 (track.easterbunny.cc) v5.5.1
-    Copyright (C) 2021  track.easterbunny.cc
+    Easter Bunny Tracker 2026 (track.easterbunny.cc) v5.5.1
+    Copyright (C) 2021-2024  track.easterbunny.cc
 
     track.easterbunny.cc is free software: you can redistribute it and/or modify
     it under the terms of the GNU Affero General Public License as published by
@@ -30,15 +30,15 @@
 <head>
 <!-- Canonical link - Should be set to track.easterbunny.cc for the countdown/pre-tracking/index, otherwise just the url -->
 <link rel="canonical" href="https://track.easterbunny.cc" />
-<title>Easter Bunny Tracker 2022</title>
+<title>Easter Bunny Tracker 2026</title>
 <meta name="description" content="Track the Easter Bunny with live updates on a moving map with our Easter Bunny Tracker as he delivers baskets and eggs to homes around the world!">
 <meta name="robots" content="index,follow">
 <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
 <meta name="bingbot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Easter Bunny Tracker 2021">
+<meta property="og:title" content="Easter Bunny Tracker 2026">
 <meta property="og:locale" content="en-US">
-<meta property="og:site_name" content="Easter Bunny Tracker 2021">
+<meta property="og:site_name" content="Easter Bunny Tracker 2026">
 <meta property="og:url" content="https://track.easterbunny.cc/">
 <meta property="og:description" content="Track the Easter Bunny with live updates on a moving map with our Easter Bunny Tracker as he delivers baskets and eggs to homes around the world!">
 <meta property="og:image" content="https://track.easterbunny.cc/assets/icons/android-icon-384x384.png">
@@ -49,7 +49,7 @@
 <meta name="twitter:image" content="https://track.easterbunny.cc/assets/icons/android-icon-384x384.png">
 <meta name="twitter:image:alt" content="Icon of an Easter Bunny standing up straight">
 <meta name="twitter:creator" content="@bunny_tracking">
-<meta name="twitter:title" content="Easter Bunny Tracker 2021">
+<meta name="twitter:title" content="Easter Bunny Tracker 2026">
 <meta name="twitter:description" content="Track the Easter Bunny with live updates on a moving map with our Easter Bunny Tracker as he delivers baskets and eggs to homes around the world!">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:url" content="https://track.easterbunny.cc/">
@@ -76,6 +76,7 @@
 
 
 <!-- Normal headers for non-TEBCC CDN. Moment is out of date (v2.24 -> v2.26) -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" crossorigin="anonymous">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700" crossorigin="anonymous">
 <link rel="stylesheet" href="https://unpkg.com/bootstrap-material-design@4.1.1/dist/css/bootstrap-material-design.min.css" integrity="sha384-wXznGJNEXNG1NFsbm0ugrLFMQPWswR3lds2VeinahP8N0zJw9VWSopbjv2x7WCvX" crossorigin="anonymous">
@@ -85,6 +86,7 @@
 <link rel="stylesheet" href="/assets/stylesheets/dark.css" crossorigin="anonymous" disabled>
 <link rel="stylesheet" href="/assets/stylesheets/chromemap-normal.css" crossorigin="anonymous" disabled>
 <link rel="stylesheet" href="/assets/stylesheets/chromemap-fix.css" crossorigin="anonymous" disabled>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="https://code.jquery.com/jquery-3.4.1.min.js" integrity="sha384-vk5WoKIaW/vJyUAd9n/wmopsmNhiy+L2Z+SBxGYnUkunIxVxAv/UtMOhba/xskxh" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/bootstrap-material-design@4.1.1/dist/js/bootstrap-material-design.js" integrity="sha384-CauSuKpEqAFajSpkdjv3z9t8E7RlpJ1UP0lKM/+NdtSarroVKu069AlsRPKkFBz9" crossorigin="anonymous"></script>
@@ -92,20 +94,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment-timezone/0.5.33/moment-timezone-with-data.min.js" integrity="sha512-rjmacQUGnwQ4OAAt3MoAmWDQIuswESNZwYcKC8nmdCIxAVkRC/Lk2ta2CWGgCZyS+FfBWPgaO01LvgwU/BX50Q==" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bowser/1.9.4/bowser.min.js" integrity="sha384-2wrSrTEHqvdtiVAZygJZuYUeKryvoEf1n4xaniOxF7VWWtiZOMGiVx6hTop4W7Nz" crossorigin="anonymous"></script>
 
-<!-- For your privacy, we have set up our own CDN on top of Cloudflare. -->
-<!-- <link rel="stylesheet" href="https://cdn.easterbunny.cc/css/materialicons/icon.css" crossorigin="anonymous">
-<link rel="stylesheet" href="https://cdn.easterbunny.cc/css/roboto/roboto.css" crossorigin="anonymous">
-<link rel="stylesheet" href="https://cdn.easterbunny.cc/css/bootstrap-material-design/bootstrap-material-design.min.css" integrity="sha384-wXznGJNEXNG1NFsbm0ugrLFMQPWswR3lds2VeinahP8N0zJw9VWSopbjv2x7WCvX" crossorigin="anonymous">
-<link rel="stylesheet" href="https://cdn.easterbunny.cc/css/flag-icon/flag-icon.min.css" integrity="sha384-1ita5iSqUFNt65rTf1HQtLX1EGvfzmV1yfXOGT6olE3LPb9uJ+SG4PW4ZgLG4rep" crossorigin="anonymous">
-<link rel="stylesheet" href="https://cdn.easterbunny.cc/css/weather-icons/weather-icons.min.css" integrity="sha384-z7urxOoxW8XTxSu9GHfjF2IMOLNAJ5YBGVEiX0qaKfOzOhfH/HceecZevk7aFifJ" crossorigin="anonymous">
-<link rel="stylesheet" href="/assets/stylesheets/light.css" crossorigin="anonymous">
-<link rel="stylesheet" href="/assets/stylesheets/dark.css" crossorigin="anonymous" disabled>
-<script src="https://cdn.easterbunny.cc/js/jquery-341/jquery-3.4.1.min.js" integrity="sha384-vk5WoKIaW/vJyUAd9n/wmopsmNhiy+L2Z+SBxGYnUkunIxVxAv/UtMOhba/xskxh" crossorigin="anonymous"></script>
-<script src="https://cdn.easterbunny.cc/js/popperjs/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1" crossorigin="anonymous"></script>
-<script src="https://cdn.easterbunny.cc/js/bootstrap-material-design/bootstrap-material-design.min.js" integrity="sha384-MWDoz065J4IWhBwXrvwmtfO81IMWVUNEBVp7nrd3+eBwkXEcBKccqKZ3gu0mLNum" crossorigin="anonymous"></script>
-<script src="https://cdn.easterbunny.cc/js/momentjs/moment.min.js" integrity="sha384-BiN1bGszLSTO87+pMGYkZWJ3YRpAJ5lOu17mR/6SNsWXav5I5aw/HdrFeC1szmo6" crossorigin="anonymous"></script>
-<script src="https://cdn.easterbunny.cc/js/moment-timezone/moment-timezone-with-data.min.js" integrity="sha384-Loph4nwsH0lG7kxNGFRBVegJ08W9ZcYnFiKtnPA9ia7+kDiEkMLdz/i6dDvXG4/8" crossorigin="anonymous"></script>
-<script src="https://cdn.easterbunny.cc/js/bowser/bowser.min.js" integrity="sha384-2wrSrTEHqvdtiVAZygJZuYUeKryvoEf1n4xaniOxF7VWWtiZOMGiVx6hTop4W7Nz" crossorigin="anonymous"></script> -->
 <script>$(document).ready(function() { $('body').bootstrapMaterialDesign(); });</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, viewport-fit=cover"/>
 </head>
@@ -226,7 +214,7 @@
   }
 
   .carrot-icon-dark {
-    background-image: url("/assets/icons/carrot-128x128-black.png");
+    background-image: url("/assets/icons/basket-128.png");
     background-size: cover;
     display: inline-block;
     position: relative;
@@ -235,7 +223,7 @@
   }
 
   .carrot-icon-light {
-    background-image: url("/assets/icons/carrot-128x128-white.png");
+    background-image: url("/assets/icons/basket-128.png");
     background-size: cover;
     display: inline-block;
     position: relative;
@@ -244,7 +232,7 @@
   }
 
   .basket-icon-dark {
-    background-image: url("/assets/icons/basket-128x128-black-2.png");
+    background-image: url("/assets/icons/basket-128.png");
     background-size: cover;
     display: inline-block;
     position: relative;
@@ -253,7 +241,7 @@
   }
 
   .basket-icon-light {
-    background-image: url("/assets/icons/basket-128x128-white-2.png");
+    background-image: url("/assets/icons/basket-128.png");
     background-size: cover;
     display: inline-block;
     position: relative;
@@ -408,11 +396,9 @@ if (browser_name == "Chrome" || browser_name == "Chromium") {
 moment.locale(navigator.language)
 
 // BEGIN ENVIRONMENT VARIABLES
-var ptstart_ts = 1617429600
+var ptstart_ts = 0
 var endrow = 897
 var endrow_plusone = 898
-var geoapi_url = "https://geoapi.easterbunny.cc/api/v1/ipLocation"
-var geoapi_key = "d26f9249c8a70860c73a9aaf019ec04124ce92e2ee5a4b37f2"
 var home_stop = "Easter Bunny's Workshop"
 // END ENVIRONMENT VARIABLES
 
@@ -546,10 +532,10 @@ function getParams(name, url) {
 
 // Depending on current times, run redirections to other pages.
 
-var ts = Math.round((new Date()).getTime() / 1000);
+var ts = (new Date()).getTime() / 1000;
 
 if (ts < ptstart_ts) {
-  window.location.replace("/countdown/")
+  // window.location.replace("/countdown/")
 }
 
 
@@ -715,12 +701,12 @@ function updateSPmetric(speed) {
 
 // Global function to update distance for you metric, call whenever the metric needs updating
 function updateDFYmetric(bunnylat, bunnylng) {
-  //
   if (thirdbox == "distancefromyou" && geoapi_avail) {
     if (bunnylat == null || bunnylng == null) {
       try {
-        bunnylat = bunnyMarker.getPosition().lat()
-        bunnylng = bunnyMarker.getPosition().lng()
+        var latlng = bunnyMarker.getLatLng();
+        bunnylat = latlng.lat;
+        bunnylng = latlng.lng;
       } catch (error) {
         return
       }
@@ -782,7 +768,7 @@ function parse_oc () {
   // Old code has a condition on all of these for window.innerWidth < 820
   if (window_orientation == 0 && (window.orientation == -90 || window.orientation == 90) && window.innerHeight < 500) {
     pxoffset = window.innerHeight * 0.33;
-    map.panBy(0, -pxoffset)
+    map.panBy([0, -pxoffset])
     old_iw = window.innerWidth;
 
     // Experimental code to do the scrollTo(0, 1) to avoid iOS 14 issue
@@ -801,7 +787,7 @@ function parse_oc () {
     parse_oc_chromea10();
     return
   } else {
-    map.panBy(0, pxoffset)
+    map.panBy([0, pxoffset])
     pxoffset = 0;
     old_iw = window.innerWidth;
     // Webkit sucks - must scroll to 0,1. Shouldn't affect other browsers if UA manipulation is used
@@ -825,11 +811,11 @@ function parse_oc_chromea10 () {
   // Edge case to parse rotation in Android 10 Chrome (79-80+). It doesn't report a proper screen orientation.
   // Android 9 or lower Chrome does...not sure what's up.
   if (old_iw > window.innerWidth) {
-      map.panBy(0, pxoffset)
+      map.panBy([0, pxoffset])
       pxoffset = 0;
     } else {
       pxoffset = window.innerHeight * 0.33;
-      map.panBy(0, -pxoffset)
+      map.panBy([0, -pxoffset])
     }
     old_iw = window.innerWidth;
     window_orientation = window.orientation;
@@ -845,11 +831,7 @@ pcs_raw.addListener(function() {
     $('link[rel="stylesheet"][href="/assets/stylesheets/light.css"]').prop('disabled', true);
     $('link[rel="stylesheet"][href="/assets/stylesheets/dark.css"]').prop('disabled', false);
     $("#settings_autotheme").html("Dark")
-    if (map.getMapTypeId() == "roadmap") {
-      map.setOptions({
-        styles: gmap_styles_dark
-      })
-    }
+
     if (mapCentered == true) {
           $(".center-icon").css("background-image", "url('/assets/icons/bunnyuncenter-dark.png')")
           $(".center-icon-dyn").css("background-image", "url('/assets/icons/bunnyuncenter-light.png')")
@@ -867,11 +849,7 @@ pcs_raw.addListener(function() {
     $('link[rel="stylesheet"][href="/assets/stylesheets/light.css"]').prop('disabled', false);
     $('link[rel="stylesheet"][href="/assets/stylesheets/dark.css"]').prop('disabled', true);
     $("#settings_autotheme").html("Light")
-    if (map.getMapTypeId() == "roadmap") {
-      map.setOptions({
-        styles: gmap_styles_light
-      })
-    }
+
     if (mapCentered == true) {
           $(".center-icon").css("background-image", "url('/assets/icons/bunnyuncenter-dark.png')")
           $(".center-icon-dyn").css("background-image", "url('/assets/icons/bunnyuncenter-dark.png')")
@@ -1222,7 +1200,7 @@ function sleepDetect() {
 }
 
 function updateMarker(reset) {
-  var modifier = (new Date().getTime()) / 1000 - routedata['destinations'][(datarow - 1).toString()]['unixarrival']
+  var modifier = ts - routedata['destinations'][(datarow - 1).toString()]['unixarrival'];
   if (reset == true) {
     diffLat = endlat - startlat;
     diffLng = endlon - startlon;
@@ -1234,20 +1212,17 @@ function updateMarker(reset) {
     }
 
 
-    var newLatLng = new google.maps.LatLng(startlat, startlon)
-    var proj = mapov.getProjection();
-    var offpoint = proj.fromLatLngToContainerPixel(newLatLng);
+    var newLatLng = L.latLng(startlat, startlon);
+    var offpoint = map.latLngToContainerPoint(newLatLng);
     offpoint.y = offpoint.y - pxoffset;
-    bunnyMarker.setPosition(newLatLng);
-    updateDFYmetric(startlat, startlon)
+    bunnyMarker.setLatLng(newLatLng);
+    updateDFYmetric(startlat, startlon);
     if (mapCentered == true) {
-      map.setCenter(proj.fromContainerPixelToLatLng(offpoint))
+      map.panTo(map.containerPointToLatLng(offpoint));
     }
 
-    var basket_icon = {
-      url: "/assets/icons/basket-96.png",
-      scaledSize: new google.maps.Size(24, 24)
-    }
+    var basket_icon_url = "/assets/icons/basket-96.png";
+    var basket_icon_size = [24, 24];
 
     var unixstamp = new Date(routedata['destinations'][(datarow - 1).toString()]['unixarrival'] * 1000)
     var momentobj = moment(routedata['destinations'][(datarow - 1).toString()]['unixarrival'] * 1000)
@@ -1256,44 +1231,25 @@ function updateMarker(reset) {
     var local_abbr = moment.tz.guess(true);
     var local_abbrv = moment.tz.zone(local_abbr).abbr(unixstamp);
 
-
-
     if (routedata['destinations'][(datarow - 1).toString()]['city'] == "International Space Station") {
-      basket_icon = {
-        url: "/assets/icons/iss-96-3.png",
-        scaledSize: new google.maps.Size(24, 24)
-      }
+        basket_icon_url = "/assets/icons/iss-96-3.png";
     }
-    if (routedata['destinations'][(datarow - 1).toString()]['city'] == "International Space Station") {
+
+    var basket_icon = L.icon({
+        iconUrl: basket_icon_url,
+        iconSize: basket_icon_size
+    });
+
+    if (routedata['destinations'][(datarow - 1).toString()]['city'] != home_stop) {
       setTimeout(function (datarow) {
-      var marker = new google.maps.Marker({
-      position: {lat: routedata['destinations'][(datarow - 1).toString()]['lat'], lng: routedata['destinations'][(datarow - 1).toString()]['lng']},
-      map: map,
-      title: routedata['destinations'][(datarow - 1).toString()]['city'] + ", " + routedata['destinations'][(datarow - 1).toString()]['region'] +
+      var marker = L.marker([routedata['destinations'][(datarow - 1).toString()]['lat'], routedata['destinations'][(datarow - 1).toString()]['lng']], {
+        icon: basket_icon,
+        title: routedata['destinations'][(datarow - 1).toString()]['city'] + ", " + routedata['destinations'][(datarow - 1).toString()]['region'] +
       "\nArrived: " + timestring + " " + local_abbrv + "\n" + "For more info, click on this basket!",
-      icon: basket_icon,
-      zindex: datarow - 1
-      })
+        zIndexOffset: datarow - 1
+      }).addTo(map);
 
-      google.maps.event.addListener(marker, 'click', (function (marker, datarow) {
-          return function() {
-            renderesd((datarow - 1).toString())
-          }
-        })(marker, datarow));
-
-      }, 1000, datarow)
-    } else if (routedata['destinations'][(datarow - 1).toString()]['city'] != home_stop) {
-      setTimeout(function (datarow) {
-      var marker = new google.maps.Marker({
-      position: {lat: routedata['destinations'][(datarow - 1).toString()]['lat'], lng: routedata['destinations'][(datarow - 1).toString()]['lng']},
-      map: map,
-      title: routedata['destinations'][(datarow - 1).toString()]['city'] + ", " + routedata['destinations'][(datarow - 1).toString()]['region'] +
-      "\nArrived: " + timestring + " " + local_abbrv + "\n" + "For more info, click on this basket!",
-      icon: basket_icon,
-      zindex: datarow - 1
-      })
-
-      google.maps.event.addListener(marker, 'click', (function (marker, datarow) {
+      marker.on('click', (function (marker, datarow) {
           return function() {
             renderesd((datarow - 1).toString())
           }
@@ -1306,15 +1262,14 @@ function updateMarker(reset) {
   }
   var lat = startlat + (diffLat * (modifier / seconds))
   var lng = startlon + (diffLng * (modifier / seconds))
-  newLatLng = new google.maps.LatLng(lat, lng)
-  proj = mapov.getProjection();
-  offpoint = proj.fromLatLngToContainerPixel(newLatLng);
+  var newLatLng = L.latLng(lat, lng)
+  var offpoint = map.latLngToContainerPoint(newLatLng);
   offpoint.y = offpoint.y - pxoffset;
   if (mapCentered == true) {
-      map.setCenter(proj.fromContainerPixelToLatLng(offpoint))
+      map.panTo(map.containerPointToLatLng(offpoint));
   }
 
-  bunnyMarker.setPosition(newLatLng);
+  bunnyMarker.setLatLng(newLatLng);
   updateDFYmetric(lat, lng)
   return
 
@@ -1328,7 +1283,7 @@ function switchNextStop() {
 }
 
 function monitorIters() {
-  var iters_raw = (new Date().getTime()) / 1000 - routedata['destinations'][(datarow - 1).toString()]['unixarrival']
+  var iters_raw = ts - routedata['destinations'][(datarow - 1).toString()]['unixarrival']
   iters = Math.floor(iters_raw);
   if (iters % 60 == 0) {
     ebarrival_updatetime()
@@ -1362,23 +1317,13 @@ function trigger() {
     $("#ebarrivaltext_small").html(ebarrivaltext_over)
     $("#geoapi-unavailwarn").hide()
     $("#currzl-span").html("3")
-    bunnyMarker.setAnimation()
     endlat = routedata['destinations'][(datarow).toString()]['lat']
     endlon = routedata['destinations'][(datarow).toString()]['lng']
-    google.maps.event.removeListener(clickListener);
-    var newLatLng = new google.maps.LatLng(endlat, endlon)
-    var proj = mapov.getProjection();
-    try {
-      var offpoint = proj.fromLatLngToContainerPixel(newLatLng);
-    } catch (e) {
-      setTimeout(trigger, 500)
-      return
-    }
+    var newLatLng = L.latLng(endlat, endlon)
+    var offpoint = map.latLngToContainerPoint(newLatLng);
     offpoint.y = offpoint.y - pxoffset;
-    map.setCenter(proj.fromContainerPixelToLatLng(offpoint))
-    map.setZoom(3)
-    newLatLng = new google.maps.LatLng(endlat, endlon)
-    bunnyMarker.setPosition(newLatLng)
+    map.setView(map.containerPointToLatLng(offpoint), 3);
+    bunnyMarker.setLatLng(newLatLng);
     var lastseen = routedata['destinations'][(datarow).toString()]['city'] + ', ' + routedata['destinations'][(datarow).toString()]['region']
     nextstop = "The Easter Bunny has completed his journey. Thank you for tracking with us!"
     var baskets = routedata['destinations'][(datarow).toString()]['eggsdelivered']
@@ -1407,9 +1352,6 @@ function trigger() {
     $("#centerbutton").show()
     $("#centerbutton-text").show()
     $("#mapzl-span").html(zltext_during)
-    if (bunnybounce == "on") {
-        bunnyMarker.setAnimation(google.maps.Animation.BOUNCE)
-    }
 
     if (ebarrival == "on" && ebarrival_avail == true) {
       $("#ebarrival_small").show()
@@ -1420,17 +1362,12 @@ function trigger() {
   }
 
   if (pt_state == false) {
-    /* setTimeout(function () {
-      ebarrival_updatetime()
-    }, 1000) */
-
-    // If the ESD step forward button is disabled but then we hit the next stop, unlock it to the user.
     if ($("#esd-stepforward").prop("disabled") == true) {
       $("#esd-stepforward").prop("disabled", false)
     }
 
     seconds = routedata['destinations'][datarow.toString()]['unixarrival'] - routedata['destinations'][(datarow - 1).toString()]['unixarrival']
-    seconds_true = routedata['destinations'][datarow.toString()]['unixarrival'] - ((new Date().getTime()) / 1000)
+    seconds_true = routedata['destinations'][datarow.toString()]['unixarrival'] - ts;
     startBaskets = routedata['destinations'][(datarow - 1).toString()]['eggsdelivered']
     endBaskets = routedata['destinations'][(datarow).toString()]['eggsdelivered']
     startCarrots = routedata['destinations'][(datarow - 1).toString()]['carrotseaten']
@@ -1503,7 +1440,7 @@ function updateBaskets() {
     updateBaskets_endofrun()
     return
   }
-  var iters_unrounded = (new Date().getTime()) / 1000 - routedata['destinations'][(datarow - 1).toString()]['unixarrival']
+  var iters_unrounded = ts - routedata['destinations'][(datarow - 1).toString()]['unixarrival']
   var baskets = Math.round(startBaskets + (basketsDiff * (iters_unrounded / seconds)))
   var distancetravelled = startDistance + (distanceDiff * (iters_unrounded / seconds))
   var carrots = Math.round(startCarrots + (carrotsDiff * (iters_unrounded / seconds)))
@@ -1551,19 +1488,10 @@ var getJSON = function(url, callbak) {
     }
     xhr.send();
 };
-// Define Google Maps styles
 
 var routedata;
 
-$.getJSON("/assets/route/route.json", callback)
-
-var gmap_styles_satellite = [{"featureType": "administrative.land_parcel","stylers": [{"visibility": "off"}]},{"featureType": "administrative.neighborhood","stylers": [{"visibility": "off"}]},{"featureType": "poi","elementType": "labels.text","stylers": [{"visibility": "off"}]},
-                   {"featureType": "poi.business","stylers": [{"visibility": "off"}]},{"featureType": "road","stylers": [{"visibility": "off"}]},{"featureType": "road","elementType": "labels","stylers": [{"visibility": "off"}]},
-                   {"featureType": "road","elementType": "labels.icon","stylers": [{"visibility": "off"}]},{"featureType": "road.arterial","stylers": [{"visibility": "off"}]},{"featureType": "road.highway","stylers": [{"visibility": "off"}]},
-                   {"featureType": "road.highway","elementType": "labels","stylers": [{"visibility": "off"}]},{"featureType": "road.local","stylers": [{"visibility": "off"}]},{"featureType": "transit","stylers": [{"visibility": "off"}]},
-                   {"featureType": "water","elementType": "labels.text","stylers": [{"visibility": "off"}]},{"featureType": "poi","elementType": "labels", "stylers": [{"visibility": "off"}]},{"featureType": "transit","elementType": "labels", "stylers": [{"visibility": "off"}]}]
-var gmap_styles_light = [{ "featureType": "administrative.land_parcel", "elementType": "labels", "stylers": [ { "visibility": "off" } ] }, { "featureType": "poi", "elementType": "labels.icon", "stylers": [ { "visibility": "off" } ] }, { "featureType": "poi", "elementType": "labels.text", "stylers": [ { "visibility": "off" } ] }, { "featureType": "road", "elementType": "labels.icon", "stylers": [ { "visibility": "off" } ] }, { "featureType": "road.local", "elementType": "labels", "stylers": [ { "visibility": "on" } ] }, { "featureType": "transit", "stylers": [ { "visibility": "on" } ] }, { "featureType": "transit", "elementType": "labels.icon", "stylers": [ { "visibility": "off" } ] }, { "featureType": "transit.station.airport", "stylers": [ { "visibility": "on" } ] }, { "featureType": "transit.station.airport", "elementType": "labels.icon", "stylers": [ { "visibility": "off" } ] }, { "featureType": "transit.station.airport", "elementType": "labels.text", "stylers": [ { "visibility": "simplified" } ] } ];
-var gmap_styles_dark = [{ "elementType": "geometry", "stylers": [ { "color": "#212121" } ] }, { "elementType": "labels.text.fill", "stylers": [ { "color": "#757575" } ] }, { "elementType": "labels.text.stroke", "stylers": [ { "color": "#212121" } ] }, { "featureType": "administrative", "elementType": "geometry", "stylers": [ { "color": "#373737" } ] }, { "featureType": "administrative.country", "elementType": "geometry", "stylers": [ { "color": "#8f8f8f" } ] }, { "featureType": "administrative.country", "elementType": "labels.text.fill", "stylers": [ { "color": "#9e9e9e" } ] }, { "featureType": "administrative.land_parcel", "stylers": [ { "visibility": "off" } ] }, { "featureType": "administrative.land_parcel", "elementType": "labels", "stylers": [ { "visibility": "off" } ] }, { "featureType": "administrative.locality", "elementType": "labels.text.fill", "stylers": [ { "color": "#bdbdbd" } ] }, { "featureType": "administrative.province", "elementType": "geometry", "stylers": [ { "color": "#585858" } ] }, { "featureType": "landscape.natural.terrain", "stylers": [ { "visibility": "on" } ] }, { "featureType": "poi", "elementType": "labels.icon", "stylers": [ { "visibility": "off" } ] }, { "featureType": "poi", "elementType": "labels.text", "stylers": [ { "visibility": "off" } ] }, { "featureType": "poi", "elementType": "labels.text.fill", "stylers": [ { "color": "#757575" } ] }, { "featureType": "poi.business", "stylers": [ { "visibility": "off" } ] }, { "featureType": "poi.park", "elementType": "geometry", "stylers": [ { "color": "#181818" } ] }, { "featureType": "poi.park", "elementType": "labels.text.fill", "stylers": [ { "color": "#616161" } ] }, { "featureType": "poi.park", "elementType": "labels.text.stroke", "stylers": [ { "color": "#1b1b1b" } ] }, { "featureType": "road", "elementType": "geometry.fill", "stylers": [ { "color": "#2c2c2c" } ] }, { "featureType": "road", "elementType": "labels.icon", "stylers": [ { "visibility": "off" } ] }, { "featureType": "road", "elementType": "labels.text.fill", "stylers": [ { "color": "#8a8a8a" } ] }, { "featureType": "road.arterial", "elementType": "geometry", "stylers": [ { "color": "#373737" } ] }, { "featureType": "road.highway", "elementType": "geometry", "stylers": [ { "color": "#3c3c3c" } ] }, { "featureType": "road.highway.controlled_access", "elementType": "geometry", "stylers": [ { "color": "#4e4e4e" } ] }, { "featureType": "road.local", "elementType": "labels", "stylers": [ { "visibility": "off" } ] }, { "featureType": "road.local", "elementType": "labels.text.fill", "stylers": [ { "color": "#616161" } ] }, { "featureType": "transit", "stylers": [ { "visibility": "on" } ] }, { "featureType": "transit", "elementType": "labels.icon", "stylers": [ { "color": "#cdcdcd" }, { "visibility": "off" } ] }, { "featureType": "transit", "elementType": "labels.text.fill", "stylers": [ { "color": "#757575" } ] }, { "featureType": "transit.line", "elementType": "geometry", "stylers": [ { "color": "#393939" } ] }, { "featureType": "transit.station.airport", "stylers": [ { "visibility": "on" } ] }, { "featureType": "transit.station.airport", "elementType": "geometry", "stylers": [ { "visibility": "on" } ] }, { "featureType": "transit.station.airport", "elementType": "labels.icon", "stylers": [ { "visibility": "off" } ] }, { "featureType": "water", "elementType": "geometry", "stylers": [ { "color": "#2b2b2b" } ] }, { "featureType": "water", "elementType": "labels.text.fill", "stylers": [ { "color": "#3d3d3d" } ] } ]
+$.getJSON("/assets/routes/route.json", callback)
 
 var startlat;
 var startlon;
@@ -1611,7 +1539,20 @@ function roundHalf(num) {
 }
 
 function ebarrival_calculate() {
-  $.getJSON(geoapi_url + "?key=" + geoapi_key, ebarrival_calculate_callback)
+    navigator.geolocation.getCurrentPosition(
+        (position) => {
+            ebarrival_calculate_callback({
+                data: {
+                    lat: position.coords.latitude,
+                    lng: position.coords.longitude,
+                    accuracy: position.coords.accuracy,
+                }
+            });
+        },
+        () => {
+            geoapi_failed = true;
+        }
+    );
 }
 
 function ebarrival_calculate_callback(json) {
@@ -1647,7 +1588,6 @@ function ebarrival_calculate_callback(json) {
   ebarrival_datarow = closestdistance_dr
   ebarrival_ts = routedata['destinations'][closestdistance_dr.toString()]['unixarrival']
 
-  ts = (new Date().getTime()) / 1000;
   ebarrival_secdiff = ebarrival_ts - ts;
   var hours = ebarrival_secdiff / 3600;
   var hours_rounded = roundHalf(hours);
@@ -1703,7 +1643,7 @@ function ebarrival_updatetime() {
   if (ebarrival_loaded == false || ebarrival_avail == false) {
     return
   }
-  var new_ts = (new Date().getTime()) / 1000;
+  var new_ts = ts;
   ebarrival_secdiff = ebarrival_ts - new_ts;
   var hours = ebarrival_secdiff / 3600;
   var hours_rounded = roundHalf(hours);
@@ -1759,7 +1699,6 @@ function callback(json) {
     return
   }
   routedata = JSON.parse(JSON.stringify(json))
-  ts = (new Date().getTime()) / 1000;
   for (var i = 0; i <= endrow; i++) {
     if (routedata['destinations'][i.toString()]['unixarrival'] < ts) {
       continue;
@@ -1822,8 +1761,8 @@ function callback(json) {
     } else if (diffLng < -200) {
       diffLng = diffLng + 360
     }
-    iters = (Math.floor((new Date().getTime()) / 1000) - routedata['destinations'][(datarow - 1).toString()]['unixarrival'])
-    var iters_unrounded = (new Date().getTime()) / 1000 - routedata['destinations'][(datarow - 1).toString()]['unixarrival']
+    iters = (Math.floor(ts) - routedata['destinations'][(datarow - 1).toString()]['unixarrival'])
+    var iters_unrounded = ts - routedata['destinations'][(datarow - 1).toString()]['unixarrival']
     document.getElementById("lastseen").innerHTML = laststop
     if (iters == 0 && datarow - 1 != pt_endrow) {
       laststop = routedata['destinations'][(datarow - 2).toString()]['city'] + ', ' + routedata['destinations'][(datarow - 2).toString()]['region']
@@ -1927,8 +1866,25 @@ function callback(json) {
 }
 
 var map;
-var mapov;
 var bunnyMarker;
+
+var streetLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+});
+
+var satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+});
+
+var hybridLayer = L.layerGroup([
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+    }),
+    L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+        attribution: ''
+    })
+]);
 
 function resetMap(forcedoption) {
   if (mapCentered == true || forcedoption == true) {
@@ -1956,12 +1912,8 @@ function resetMap(forcedoption) {
    mapCentered = true;
    var lat_resetMap = startlat + (diffLat * (iters / seconds))
    var lng_resetMap = startlon + (diffLng * (iters / seconds))
-   var newLatLng = new google.maps.LatLng(lat_resetMap, lng_resetMap)
-   var proj = mapov.getProjection();
-   var offpoint = proj.fromLatLngToContainerPixel(newLatLng);
-   offpoint.y = offpoint.y - pxoffset;
-   map.setCenter(proj.fromContainerPixelToLatLng(offpoint))
-   map.setZoom(tracking_zl)
+   var newLatLng = L.latLng(lat_resetMap, lng_resetMap);
+   map.setView(newLatLng, tracking_zl);
    document.getElementById("alertbottom_message").innerHTML = "Map is now centered on the Easter Bunny."
    $("#centericon").attr("title", "Click to uncenter the map on the Easter Bunny")
    $("#centericon").attr("aria-label", "Click to recenter the map on the Easter Bunny")
@@ -1986,13 +1938,8 @@ function resetMap(forcedoption) {
 }
 
   function initMap() {
-    if (gmaps_avail == false) {
-      setTimeout(initMap, 20)
-      return;
-    }
     var maplat;
     var maplng;
-    var ts = (new Date().getTime()) / 1000;
     for (var i = 0; i <= endrow; i++) {
       if (routedata['destinations'][i.toString()]['unixarrival'] < ts) {
         continue;
@@ -2019,24 +1966,15 @@ function resetMap(forcedoption) {
         diffLng_initMap = diffLng_initMap + 360
       }
       var timediff_initMap = routedata['destinations'][datarow.toString()]['unixarrival'] - routedata['destinations'][(datarow - 1).toString()]['unixarrival']
-      var seconds_initMap = ((new Date().getTime()) / 1000) - routedata['destinations'][(datarow - 1).toString()]['unixarrival']
+      var seconds_initMap = ts - routedata['destinations'][(datarow - 1).toString()]['unixarrival']
       maplat = startlat_initMap + (diffLat_initMap * (seconds_initMap / timediff_initMap))
       maplng = startlon_initMap + (diffLng_initMap * (seconds_initMap / timediff_initMap))
     }
     var zoomlevel_initMap = 6;
 
     var map_settings = {
-      center: {lat: maplat, lng: maplng},
+      center: [maplat, maplng],
       zoomControl: true,
-      zoomControlOptions: {
-        position: google.maps.ControlPosition.LEFT_RIGHT,
-      },
-      mapTypeControl: false,
-      scaleControl: false,
-      streetViewControl: false,
-      rotateControl: false,
-      fullscreenControl: false,
-      tilt: 0
     }
 
     if (datarow < endrow_plusone && pt_state == false) {
@@ -2045,63 +1983,46 @@ function resetMap(forcedoption) {
       map_settings.zoom = 3
     }
 
-    if (mapmode == "street") {
-      map_settings.mapTypeId = google.maps.MapTypeId.ROADMAP
-      if (appearance == "dark" || ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) && appearance == "automatic")) {
-        map_settings.styles = gmap_styles_dark
-      } else {
-        map_settings.styles = gmap_styles_light
-      }
-    } else if (mapmode == "satellite") {
-      map_settings.mapTypeId = google.maps.MapTypeId.SATELLITE
-      map_settings.styles = gmap_styles_satellite
-    } else if (mapmode == "hybrid") {
-      map_settings.mapTypeId = google.maps.MapTypeId.HYBRID
-      map_settings.styles = gmap_styles_satellite
-    }
+    map = L.map('map', map_settings);
 
-    map = new google.maps.Map(document.getElementById('map'), map_settings);
-    mapov = new google.maps.OverlayView();
-    mapov.onAdd = function () {}
-    mapov.draw = function () {}
-    mapov.setMap(map)
+    if (mapmode == "street") {
+        streetLayer.addTo(map);
+    } else if (mapmode == "satellite") {
+        satelliteLayer.addTo(map);
+    } else if (mapmode == "hybrid") {
+        hybridLayer.addTo(map);
+    }
 
     if ((window_orientation == 90 || window_orientation == -90) && window.innerHeight < 500) {
       pxoffset = window.innerHeight * 0.33;
-      map.panBy(0, -pxoffset);
+      map.panBy([0, -pxoffset]);
     } else if (window_orientation == 0 && window.innerHeight < 500 && window.innerHeight < window.innerWidth) {
       // Handle Chrome edge case
       pxoffset = window.innerHeight * 0.33;
-      map.panBy(0, -pxoffset);
+      map.panBy([0, -pxoffset]);
     }
-    var bunny_icon = {
-      url: "/assets/icons/bunny-120.png",
-      scaledSize: new google.maps.Size(60, 60)
-    }
+    var bunny_icon = L.icon({
+      iconUrl: "/assets/icons/bunny-120.png",
+      iconSize: [60, 60]
+    });
 
-    var basket_icon = {
-      url: "/assets/icons/basket-96.png",
-      scaledSize: new google.maps.Size(24, 24)
-    }
+    var basket_icon = L.icon({
+      iconUrl: "/assets/icons/basket-96.png",
+      iconSize: [24, 24]
+    });
 
-    var iss_icon = {
-      url: "/assets/icons/iss-96-3.png",
-      scaledSize: new google.maps.Size(24, 24)
-    }
+    var iss_icon = L.icon({
+      iconUrl: "/assets/icons/iss-96-3.png",
+      iconSize: [24, 24]
+    });
 
     var marker_options = {
-      position: {lat: maplat, lng: maplng},
-      map: map,
       icon: bunny_icon,
       clickable: false,
-      zIndex: 900
+      zIndexOffset: 900
     }
 
-    if (bunnybounce == "on" && datarow < endrow_plusone && pt_state == false) {
-      marker_options.animation = google.maps.Animation.BOUNCE
-    }
-
-    bunnyMarker = new google.maps.Marker(marker_options)
+    bunnyMarker = L.marker([maplat, maplng], marker_options).addTo(map);
 
     updateDFYmetric()
 
@@ -2123,26 +2044,18 @@ function resetMap(forcedoption) {
       var local_abbrv = moment.tz.zone(local_abbr).abbr(unixstamp);
 
       var marker;
-
+      var current_icon = basket_icon;
       if (routedata['destinations'][i.toString()]['city'] == "International Space Station") {
-        marker = new google.maps.Marker({
-          position: {lat: routedata['destinations'][i.toString()]['lat'], lng: routedata['destinations'][i.toString()]['lng']},
-          map: map,
-          title: routedata['destinations'][i.toString()]['city'] + ", " + routedata['destinations'][i.toString()]['region'] + "\nArrived: " + timestring + " " + local_abbrv + "\n" + "For more info, click on this basket!",
-          icon: iss_icon,
-          zIndex: i
-        })
-      } else {
-        marker = new google.maps.Marker({
-          position: {lat: routedata['destinations'][i.toString()]['lat'], lng: routedata['destinations'][i.toString()]['lng']},
-          map: map,
-          title: routedata['destinations'][i.toString()]['city'] + ", " + routedata['destinations'][i.toString()]['region'] + "\nArrived: " + timestring + " " + local_abbrv + "\n" + "For more info, click on this basket!",
-          icon: basket_icon,
-          zIndex: i
-        })
+        current_icon = iss_icon;
       }
 
-      google.maps.event.addListener(marker, 'click', (function (marker, i) {
+      marker = L.marker([routedata['destinations'][i.toString()]['lat'], routedata['destinations'][i.toString()]['lng']], {
+        icon: current_icon,
+        title: routedata['destinations'][i.toString()]['city'] + ", " + routedata['destinations'][i.toString()]['region'] + "\nArrived: " + timestring + " " + local_abbrv + "\n" + "For more info, click on this basket!",
+        zIndexOffset: i
+      }).addTo(map);
+
+      marker.on('click', (function (marker, i) {
         return function() {
           renderesd((i).toString())
         }
@@ -2153,260 +2066,11 @@ function resetMap(forcedoption) {
 // Code for when the page comes into and out of view to make sure that our iterations are where they need to be
 
 function vischange() {
-  var old_datarow = datarow;
-  ts = (new Date().getTime()) / 1000;
-  try {
-  for (var i = 0; i <= endrow; i++) {
-    if (routedata['destinations'][i.toString()]['unixarrival'] < ts) {
-      continue;
-    } else {
-      break;
+    if (document.hidden) {
+        return;
     }
-  }
-} catch (e) {
-  // Catch an error if vischange is triggered before route data is loaded in.
-  return
+    window.location.reload();
 }
-
-  datarow = i
-  // Handle if tracking is done.
-  // Handle placing baskets
-  var basket_icon = {
-        url: "/assets/icons/basket-96.png",
-        scaledSize: new google.maps.Size(24, 24)
-  }
-
-  var iss_icon = {
-        url: "/assets/icons/iss-96-3.png",
-        scaledSize: new google.maps.Size(24, 24)
-  }
-  if (datarow - old_datarow > 0) {
-    for (var j = old_datarow; j < datarow; j++) {
-      if (routedata['destinations'][j.toString()]['city'] == home_stop || routedata['destinations'][j.toString()]['region'] == "pt") {
-        continue
-      }
-
-      // If we lag behind by more than 1 stop, then undisable the ESD step forward.
-      if ($("#esd-stepforward").prop("disabled") == true) {
-        $("#esd-stepforward").prop("disabled", false)
-      }
-
-      var unixstamp = new Date(routedata['destinations'][j.toString()]['unixarrival'] * 1000)
-      var momentobj = moment(routedata['destinations'][j.toString()]['unixarrival'] * 1000)
-      var timestring = momentobj.format("LL, LT")
-
-      var local_abbr = moment.tz.guess(true);
-      var local_abbrv = moment.tz.zone(local_abbr).abbr(unixstamp);
-
-      var marker;
-
-      if (routedata['destinations'][j.toString()]['city'] == "International Space Station") {
-        marker = new google.maps.Marker({
-          position: {lat: routedata['destinations'][j.toString()]['lat'], lng: routedata['destinations'][j.toString()]['lng']},
-          map: map,
-          title: routedata['destinations'][j.toString()]['city'] + ", " + routedata['destinations'][j.toString()]['region'] + "\nArrived: " + timestring + " " + local_abbrv + "\n" + "For more info, click on this basket!",
-          icon: iss_icon,
-          zIndex: j
-        })
-      } else {
-          marker = new google.maps.Marker({
-          position: {lat: routedata['destinations'][j.toString()]['lat'], lng: routedata['destinations'][j.toString()]['lng']},
-          map: map,
-          title: routedata['destinations'][j.toString()]['city'] + ", " + routedata['destinations'][j.toString()]['region'] + "\nArrived: " + timestring + " " + local_abbrv + "\n" + "For more info, click on this basket!",
-          icon: basket_icon,
-          zIndex: j
-        })
-      }
-
-      google.maps.event.addListener(marker, 'click', (function (marker, j) {
-          return function() {
-            renderesd((j).toString())
-          }
-        })(marker, j))
-
-    }
-  }
-  if (datarow == endrow_plusone) {
-    tracking_over = true
-    if (pt_state == true) {
-      $("#mainrow").prop("hidden", false)
-      $("#ptrow").prop("hidden", true)
-      clearInterval(ptcenter_interval)
-      clearInterval(ptcountdown_interval)
-    }
-    pt_state = false
-    clearInterval(trigger_interval)
-    clearInterval(updatemarker_interval)
-    clearInterval(updatebaskets_interval)
-    clearInterval(nextstop_interval)
-    clearInterval(itercheck_interval)
-    clearInterval(ebarrival_interval)
-    $("#centerbutton").hide()
-    $("#centerbutton-text").hide()
-    $("#ebarrival_small").hide()
-    $("#ebarrival_small_html").html("")
-    $("#ebarrivaltext_small").html(ebarrivaltext_over)
-    $("#mapzl-span").html(zltext_after)
-    $("#geoapi-unavailwarn").hide()
-    bunnyMarker.setAnimation()
-    endlat = routedata['destinations'][(datarow - 1).toString()]['lat']
-    endlon = routedata['destinations'][(datarow - 1).toString()]['lng']
-    laststop = routedata['destinations'][(datarow - 1).toString()]['city'] + ', ' + routedata['destinations'][(datarow - 1).toString()]['region']
-    nextstop = "The Easter Bunny has completed his journey. Thank you for tracking with us!"
-    var baskets = routedata['destinations'][(datarow - 1).toString()]['eggsdelivered']
-    var carrots = routedata['destinations'][(datarow - 1).toString()]['carrotseaten']
-    var distance = routedata['destinations'][(datarow - 1).toString()]['distance-km']
-    speed = routedata['destinations'][(datarow - 1).toString()]['speed-kph']
-    google.maps.event.removeListener(clickListener);
-    if (datarow - old_datarow > 0) {
-      var newLatLng = new google.maps.LatLng(endlat, endlon)
-      var proj = mapov.getProjection();
-      var offpoint = proj.fromLatLngToContainerPixel(newLatLng);
-      offpoint.y = offpoint.y - pxoffset;
-      map.setCenter(proj.fromContainerPixelToLatLng(offpoint))
-      map.setZoom(3)
-    }
-    newLatLng = new google.maps.LatLng(endlat, endlon)
-    bunnyMarker.setPosition(newLatLng)
-    document.getElementById("lastseen").innerHTML = laststop
-    document.getElementById("nextstop").innerHTML = nextstop
-    updateBDmetric(baskets)
-    updateCEmetric(carrots)
-    updateDTmetric(distance)
-    updateSPmetric(0)
-    updateDFYmetric()
-  } else {
-  // Determine if we have exited PT state
-  var ptstate_switch = false;
-  if (routedata['destinations'][(datarow - 1).toString()]['region'] != "pt" && pt_state == true) {
-    pt_state = false;
-    ptstate_switch = true;
-    $("#mainrow").prop("hidden", false)
-    $("#ptrow").prop("hidden", true)
-    $("#mapzl-span").html(zltext_during)
-    $("#centerbutton").show()
-    $("#centerbutton-text").show()
-    if (bunnybounce == "on") {
-        bunnyMarker.setAnimation(google.maps.Animation.BOUNCE)
-    }
-
-    if (ebarrival == "on" && ebarrival_avail == true) {
-      $("#ebarrival_small").show()
-    }
-
-    map.setZoom(tracking_zl)
-    clearInterval(ptcenter_interval)
-    clearInterval(ptcountdown_interval)
-
-  }
-  // If we're not handling post-tracking run the usual stuff
-  if (pt_state == false) {
-    ebarrival_updatetime()
-    startlat = routedata['destinations'][(datarow - 1).toString()]['lat']
-    startlon = routedata['destinations'][(datarow - 1).toString()]['lng']
-    endlat = routedata['destinations'][datarow.toString()]['lat']
-    endlon = routedata['destinations'][datarow.toString()]['lng']
-    diffLat = endlat - startlat;
-    diffLng = endlon - startlon;
-    if (diffLng > 200) {
-      diffLng = diffLng - 360;
-    } else if (diffLng < -200) {
-      diffLng = diffLng + 360
-    }
-    var iters_unround = (new Date().getTime()) / 1000 - routedata['destinations'][(datarow - 1).toString()]['unixarrival']
-    iters = Math.floor((new Date().getTime()) / 1000) - routedata['destinations'][(datarow - 1).toString()]['unixarrival']
-    if (iters == 0) {
-      laststop = routedata['destinations'][(datarow - 2).toString()]['city'] + ', ' + routedata['destinations'][(datarow - 2).toString()]['region']
-      nextstop = routedata['destinations'][(datarow - 1).toString()]['city'] + ', ' + routedata['destinations'][(datarow - 1).toString()]['region']
-      setTimeout(function() {
-        laststop = routedata['destinations'][(datarow - 1).toString()]['city'] + ', ' + routedata['destinations'][(datarow - 1).toString()]['region']
-        document.getElementById("lastseen").innerHTML = laststop
-        nextstop = routedata['destinations'][(datarow).toString()]['city'] + ', ' + routedata['destinations'][(datarow).toString()]['region']
-      }, (1 - iters_unround) * 1000)
-    } else {
-      laststop = routedata['destinations'][(datarow - 1).toString()]['city'] + ', ' + routedata['destinations'][(datarow - 1).toString()]['region']
-      nextstop = routedata['destinations'][(datarow).toString()]['city'] + ', ' + routedata['destinations'][(datarow).toString()]['region']
-    }
-
-    seconds = routedata['destinations'][datarow.toString()]['unixarrival'] - routedata['destinations'][(datarow - 1).toString()]['unixarrival']
-    document.getElementById("lastseen").innerHTML = laststop
-    var duration_mins = Math.floor((seconds - iters) / 60)
-    var duration_secs = (seconds - iters) - (duration_mins * 60)
-    var duration_secs_raw = (seconds - iters)
-    startBaskets = routedata['destinations'][(datarow - 1).toString()]['eggsdelivered']
-    endBaskets = routedata['destinations'][(datarow).toString()]['eggsdelivered']
-    startCarrots = routedata['destinations'][(datarow - 1).toString()]['carrotseaten']
-    endCarrots = routedata['destinations'][(datarow).toString()]['carrotseaten']
-    startDistance = routedata['destinations'][(datarow - 1).toString()]['distance-km']
-    endDistance = routedata['destinations'][(datarow).toString()]['distance-km']
-    speed = routedata['destinations'][(datarow - 1).toString()]['speed-kph']
-    basketsDiff = endBaskets - startBaskets
-    carrotsDiff = endCarrots - startCarrots
-    distanceDiff = endDistance - startDistance
-
-    baskets = Math.round(startBaskets + (basketsDiff * (iters_unround / seconds)))
-    carrots = Math.round(startCarrots + (carrotsDiff * (iters_unround / seconds)))
-    distance = startDistance + (distanceDiff * (iters_unround / seconds))
-    updateBDmetric(baskets)
-    updateCEmetric(carrots)
-    updateDTmetric(distance)
-    updateSPmetric(speed)
-    updateDFYmetric()
-
-    if (iters == 0) {
-      document.getElementById("nextstop").innerHTML = nextstop + " in 0 seconds"
-    } else if (duration_secs_raw < 60) {
-        if (duration_secs == 1) {
-        document.getElementById("nextstop").innerHTML = nextstop + " in " + duration_secs + " second"
-      } else {
-        document.getElementById("nextstop").innerHTML = nextstop + " in " + duration_secs + " seconds"
-      }
-
-    } else {
-      if (duration_mins == 1 && duration_secs == 1) {
-        document.getElementById("nextstop").innerHTML = nextstop + " in " + duration_mins + " minute, " + duration_secs + " second"
-      } else if (duration_mins == 1) {
-        document.getElementById("nextstop").innerHTML = nextstop + " in " + duration_mins + " minute, " + duration_secs + " seconds"
-      } else if (duration_secs == 1){
-        document.getElementById("nextstop").innerHTML = nextstop + " in " + duration_mins + " minutes, " + duration_secs + " second"
-    } else {
-      document.getElementById("nextstop").innerHTML = nextstop + " in " + duration_mins + " minutes, " + duration_secs + " seconds"
-    }
-    }
-
-    if (ptstate_switch == true) {
-      if (bunnybounce == "on") {
-        bunnyMarker.setAnimation(google.maps.Animation.BOUNCE)
-      }
-      nextstop_interval = setInterval(updateNextStop, 100)
-      updatebaskets_interval = setInterval(updateBaskets, 200)
-      updatemarker_interval = setInterval(updateMarker, 1000)
-      updateMarker()
-    }
-  } else {
-    var message = routedata['destinations'][(datarow - 1).toString()]['city']
-    seconds = routedata['destinations'][datarow.toString()]['unixarrival'] - routedata['destinations'][(datarow - 1).toString()]['unixarrival']
-    document.getElementById("lastseen-pt").innerHTML = message
-    var timediff = routedata['destinations'][(datarow).toString()]['unixarrival'] - ts
-    var timeleft = routedata['destinations'][pt_endrow]['unixarrival'] - ts
-    var hours = Math.floor(timeleft / 3600) % 24;
-    timeleft -= hours * 3600;
-    var minutes = Math.floor(timeleft / 60) % 60;
-    timeleft -= minutes * 60;
-    var seconds_countdown = Math.floor(timeleft % 60);
-
-    if (0 <= minutes && minutes <= 9) {
-      minutes = "0" + minutes
-    }
-
-    if (0 <= seconds_countdown && seconds_countdown <= 9) {
-      seconds_countdown = "0" + seconds_countdown
-    }
-
-    document.getElementById("countdown-pt").innerHTML = hours + ":" + minutes + ":" + seconds_countdown
-    document.getElementById("ebliftoff_small_html").innerHTML = hours + ":" + minutes + ":" + seconds_countdown
-  }
-}}
 
 function vischange_appearance() {
   // Change the appearance if changed on another page.
@@ -2414,18 +2078,6 @@ function vischange_appearance() {
 
   if (local_appearance.match("^automatic$|^light$|^dark$") && local_appearance != appearance) {
     if (local_appearance == "automatic") {
-      if (map.getMapTypeId() == "roadmap") {
-        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-          map.setOptions({
-            styles: gmap_styles_dark
-          })
-        } else {
-          map.setOptions({
-            styles: gmap_styles_light
-          })
-        }
-      }
-
       if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
         $('link[rel="stylesheet"][href="/assets/stylesheets/light.css"]').prop('disabled', true);
         $('link[rel="stylesheet"][href="/assets/stylesheets/dark.css"]').prop('disabled', false);
@@ -2451,11 +2103,6 @@ function vischange_appearance() {
       }
       $("#siteTheme_radio1").prop("checked", true)
     } else if (local_appearance == "light") {
-      if (map.getMapTypeId() == "roadmap") {
-        map.setOptions({
-          styles: gmap_styles_light
-        })
-      }
       $('link[rel="stylesheet"][href="/assets/stylesheets/light.css"]').prop('disabled', false);
       $('link[rel="stylesheet"][href="/assets/stylesheets/dark.css"]').prop('disabled', true);
       if (mapCentered == true) {
@@ -2467,11 +2114,6 @@ function vischange_appearance() {
         }
       $("#siteTheme_radio2").prop("checked", true)
     } else if (local_appearance == "dark") {
-      if (map.getMapTypeId() == "roadmap") {
-        map.setOptions({
-          styles: gmap_styles_dark
-        })
-      }
       $('link[rel="stylesheet"][href="/assets/stylesheets/light.css"]').prop('disabled', true);
       $('link[rel="stylesheet"][href="/assets/stylesheets/dark.css"]').prop('disabled', false);
       if (mapCentered == true) {
@@ -2499,7 +2141,6 @@ window.onpageshow = function(event) {
 }
 
 function ptcountdown() {
-  ts = (new Date().getTime()) / 1000;
   var timeleft = routedata['destinations'][pt_endrow]['unixarrival'] - ts
   if (timeleft <= 0) {
     document.getElementById("countdown-pt").innerHTMl = "0:00:00"
@@ -2527,12 +2168,8 @@ function ptcountdown() {
 }
 
 function ptcenter() {
-  var tempLatLng = new google.maps.LatLng(parseFloat(routedata['destinations'][pt_endrow]['lat']), parseFloat(routedata['destinations'][pt_endrow]['lng']))
-  var proj = mapov.getProjection();
-  var offpoint = proj.fromLatLngToContainerPixel(tempLatLng);
-  offpoint.y = offpoint.y - pxoffset;
-  map.setCenter(proj.fromContainerPixelToLatLng(offpoint));
-  map.setZoom(3);
+  var tempLatLng = L.latLng(parseFloat(routedata['destinations'][pt_endrow]['lat']), parseFloat(routedata['destinations'][pt_endrow]['lng']));
+  map.setView(tempLatLng, 3);
 }
 
 function updateSettings() {
@@ -2558,18 +2195,6 @@ function updateSettings() {
     // jQuery deletes CSS it set, but doesn't mess with CSS in the style tags
     if (sitetheme == "automatic") {
       // Because the site does not rely on prefers color scheme (#backwardscompatibility), we set it manually.
-      if (map.getMapTypeId() == "roadmap") {
-        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-          map.setOptions({
-            styles: gmap_styles_dark
-          })
-        } else {
-          map.setOptions({
-            styles: gmap_styles_light
-          })
-        }
-      }
-
       if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
         $('link[rel="stylesheet"][href="/assets/stylesheets/light.css"]').prop('disabled', true);
         $('link[rel="stylesheet"][href="/assets/stylesheets/dark.css"]').prop('disabled', false);
@@ -2604,11 +2229,6 @@ function updateSettings() {
         }
       }
     } else if (sitetheme == "light") {
-      if (map.getMapTypeId() == "roadmap") {
-        map.setOptions({
-          styles: gmap_styles_light
-        })
-      }
       $('link[rel="stylesheet"][href="/assets/stylesheets/light.css"]').prop('disabled', false);
       $('link[rel="stylesheet"][href="/assets/stylesheets/dark.css"]').prop('disabled', true);
       if (mapCentered == true) {
@@ -2625,11 +2245,6 @@ function updateSettings() {
           $("#metric_button").attr("class", "carrot-icon-dark")
         }
     } else if (sitetheme == "dark") {
-      if (map.getMapTypeId() == "roadmap") {
-        map.setOptions({
-          styles: gmap_styles_dark
-        })
-      }
       $('link[rel="stylesheet"][href="/assets/stylesheets/light.css"]').prop('disabled', true);
       $('link[rel="stylesheet"][href="/assets/stylesheets/dark.css"]').prop('disabled', false);
       if (mapCentered == true) {
@@ -2654,43 +2269,16 @@ function updateSettings() {
     }
     mapmode = mapmode_input
 
+    map.removeLayer(streetLayer);
+    map.removeLayer(satelliteLayer);
+    map.removeLayer(hybridLayer);
+
     if (mapmode == "street") {
-      if (appearance == "dark" || ((window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) && appearance == "automatic")) {
-        map.setOptions({
-          mapTypeId: google.maps.MapTypeId.ROADMAP,
-          styles: gmap_styles_dark
-        })
-      } else {
-        map.setOptions({
-          mapTypeId: google.maps.MapTypeId.ROADMAP,
-          styles: gmap_styles_light
-        })
-      }
+        streetLayer.addTo(map);
     } else if (mapmode == "satellite") {
-      map.setOptions({
-          mapTypeId: google.maps.MapTypeId.SATELLITE,
-          styles: gmap_styles_satellite
-      })
+        satelliteLayer.addTo(map);
     } else if (mapmode == "hybrid") {
-      map.setOptions({
-          mapTypeId: google.maps.MapTypeId.HYBRID,
-          styles: gmap_styles_satellite
-      })
-    }
-  }
-
-  if (bounceeffect_input != bunnybounce) {
-    if (ls_avail == true) {
-      localStorage.setItem("bunnybounce", bounceeffect_input)
-    }
-    bunnybounce = bounceeffect_input
-
-    if (bounceeffect_input == "off") {
-      bunnyMarker.setAnimation()
-    } else if (bounceeffect_input == "on") {
-      if (datarow < endrow_plusone && pt_state == false) {
-        bunnyMarker.setAnimation(google.maps.Animation.BOUNCE)
-      }
+        hybridLayer.addTo(map);
     }
   }
 
@@ -2884,7 +2472,6 @@ function updateSettings() {
     }
     ebarrival = ebarrival_input
     if (ebarrival_input == "on" && ebarrival_avail == true) {
-      ts = (new Date().getTime()) / 1000;
       var ebarrival_secdiff_local = ebarrival_ts - ts;
       if (ebarrival_secdiff_local > 0) {
         $("#ebarrival_small").show()
@@ -2913,11 +2500,8 @@ function prerenderesd(routestep) {
   if (mapCentered == false || tracking_over == true) {
     var lat = routedata['destinations'][routestep.toString()]['lat']
     var lng = routedata['destinations'][routestep.toString()]['lng']
-    var newLatLng = new google.maps.LatLng(lat, lng)
-    var proj = mapov.getProjection();
-    var offpoint = proj.fromLatLngToContainerPixel(newLatLng);
-    offpoint.y = offpoint.y - pxoffset;
-    map.panTo(proj.fromContainerPixelToLatLng(offpoint))
+    var newLatLng = L.latLng(lat, lng)
+    map.panTo(newLatLng);
   }
   renderesd(routestep)
   $("#esdModal").scrollTop(0)
@@ -2934,11 +2518,6 @@ function renderesd(routestep) {
   var local_abbrv = moment.tz.zone(local_abbr).abbr(unixstamp);
 
   var stop_abbrv = moment.tz.zone(routedata['destinations'][routestep.toString()]['timezone']).abbr(unixstamp)
-  //$("#esd-arrivedtext").html("Arrived: ")
-  //$("#esdArrived").show()
-  //$("#esdArrived-local").hide()
-  //$("#esd-timechange").show()
-  //$("#esd-timechange-local").hide()
   $("#esd-stepback").prop("disabled", false)
   $("#esd-stepforward").prop("disabled", false)
   if (geoapi_avail) {
@@ -3059,11 +2638,6 @@ function renderesd(routestep) {
 
 }
 
-function gmapsAvail() {
-  gmaps_avail = true
-  return
-}
-
 function resetAllSettings() {
   if (appearance != "automatic") {
     appearance = "automatic"
@@ -3111,28 +2685,6 @@ function resetAllSettings() {
     if (ls_avail == true) {
       localStorage.setItem("mapmode", "street")
     }
-
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      map.setOptions({
-        mapTypeId: google.maps.MapTypeId.ROADMAP,
-        styles: gmap_styles_dark
-      })
-    } else {
-      map.setOptions({
-        mapTypeId: google.maps.MapTypeId.ROADMAP,
-        styles: gmap_styles_light
-      })
-    }
-  } else {
-    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      map.setOptions({
-        styles: gmap_styles_dark
-      })
-    } else {
-      map.setOptions({
-        styles: gmap_styles_light
-      })
-    }
   }
 
   if (bunnybounce != "off") {
@@ -3140,8 +2692,6 @@ function resetAllSettings() {
     if (ls_avail == true) {
       localStorage.setItem("bunnybounce", "off")
     }
-
-    bunnyMarker.setAnimation()
   }
 
   if (unit_setting != "automatic") {
@@ -3243,7 +2793,6 @@ function resetAllSettings() {
     }
 
     if (ebarrival_avail == true) {
-      ts = (new Date().getTime()) / 1000;
       var ebarrival_secdiff_local = ebarrival_ts - ts;
       if (ebarrival_secdiff_local > 0) {
         $("#ebarrival_small").show()
@@ -3315,15 +2864,6 @@ function olsSetSettings() {
     if (ls_avail == true) {
       localStorage.setItem("mapmode", "hybrid")
     }
-
-    map.setOptions({
-      mapTypeId: google.maps.MapTypeId.HYBRID,
-      styles: gmap_styles_satellite
-    })
-  } else {
-    map.setOptions({
-      styles: gmap_styles_satellite
-    })
   }
 
   if (bunnybounce != "off") {
@@ -3331,8 +2871,6 @@ function olsSetSettings() {
     if (ls_avail == true) {
       localStorage.setItem("bunnybounce", "off")
     }
-
-    bunnyMarker.setAnimation()
   }
 
   if (weathersummary != "on") {
@@ -3551,8 +3089,8 @@ function metricSwitch() {
     $("#metricbox-title").html("Speed")
     $("#basketsdelivered").hide()
     $("#carrotseaten").hide()
-    $("#distancefromyou").hide()
     $("#distancetravelled").hide()
+    $("#distancefromyou").hide()
     $("#speed").show()
     $("#metricCustomization_speed").prop("checked", true)
     $("#extrametric_ls_header").html("Speed: ")
@@ -3619,9 +3157,6 @@ function esdUserLocal() {
   $("#esd-timechange-local").hide()
 }
 </script>
-<!-- This key only works in TEBCC production. Replace the key with your own key if you are an OSS user and are trying to get the tracker to run on your machine.
-     Leave the callback alone, it must be set to gmaps avail. -->
-<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyDqaIui8itdyjvG-4CsfGnpfvx2oiyrH3c&callback=gmapsAvail" async defer></script>
 <body>
 <div id="map"></div>
 <div class="countainer-fluid overlay" id="containeroverlay" style="font-family: Roboto; display: none">
@@ -3951,7 +3486,7 @@ function esdUserLocal() {
         <span id="center-ios9text" style="display: none"><b>Note: </b>You'll have to use two fingers to move & zoom the map when uncentered. <br></span>
         Click on the <i alt="Cog" title="Cog" aria-label="Cog" class="material-icons" style="font-size: 16px; bottom: -0.12rem; position: relative">&#xE8B8;</i> button to customize tracker settings.
         <hr class="styledhr">
-        v5.5.1 · &copy; 2021 track.easterbunny.cc<br>
+        v5.5.1 · &copy; 2021-2024 track.easterbunny.cc<br>
         <a href="/faq/" rel="noopener">FAQs</a> · <a href="/news/" rel="noopener">News</a> · <a href="/privacy/" rel="noopener">Privacy</a>
         <br><br>
         Follow our Twitter: <a href="https://twitter.com/bunny_tracking" rel="noopener" target="_blank">@bunny_tracking</a><br>
@@ -3986,22 +3521,14 @@ function esdUserLocal() {
         <div id="esdArrivedLocal-div" style="display: none">
           <b>Arrived (Local time): </b><span id="esdArrived-local"></span>
         </div>
-        <!-- <button type="button" id="esd-timechange" onclick="esdStopLocal()" class="btn btn-primary noselect" title="Click to show arrival time in local timezone" style="padding-top: 0px; padding-bottom: 0px; padding-left: 8px; padding-right: 8px; margin-left: auto; margin-bottom: 0; touch-action: manipulation; height: 19px; top: -1px">
-          <i class="material-icons" id="info-icon" style="font-size: 18px; line-height: 9.5px; position: relative; top: 3px">access_time</i>
-        </button>
-        <button type="button" id="esd-timechange-local" onclick="esdUserLocal()" class="btn btn-primary noselect" title="Click to show arrival time in your timezone" style="padding-top: 0px; padding-bottom: 0px; padding-left: 8px; padding-right: 8px; margin-left: auto; margin-bottom: 0; touch-action: manipulation; display: none; height: 19px; top: -1px">
-          <i class="material-icons" id="info-icon" style="font-size: 18px; line-height: 9.5px; position: relative; top: 3px">history_toggle_off</i>
-        </button> -->
         <b>Weather:</b>&nbsp;&nbsp;<i id="esdWeatherIcon" title="" aria-label="" class=""></i>&nbsp;&nbsp;<span id="esdWeather"></span><span id="esdWeather2-wrapper" style="display: none">&nbsp;·&nbsp;<span id="esdWeather2"></span></span><br>
         <b>Population: </b><span id="esdPopulation"></span><br>
         <b>Elevation: </b><span id="esdElevation"></span>
-        <!-- <span id="dfy-esd" style="display: none"><br><b>Distance from you: </b><span id="esdDistance"></span></span> -->
         <hr class="styledhr">
         <span id="esdDescr"></span>
         <hr class="styledhr">
         Source: <a class="linkwrap" id="esdHref" href="" target="_blank"><span id="esdHrefText"></span></a> <br>
-        <!--<small>(licensed under the <a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener" target="_blank">CC BY-SA 3.0</a> license)</small><br> -->
-        <small>Weather data powered by <a href="https://darksky.net/poweredby/" rel="noopener" target="_blank">Dark Sky</a></small>
+        <small>Weather data is for demonstration purposes only.</small>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
