@@ -1942,6 +1942,9 @@ function resetMap(forcedoption) {
 }
 
   function initMap() {
+  if (map) {
+    map.remove();
+  }
     var maplat;
     var maplng;
     for (var i = 0; i <= endrow; i++) {
