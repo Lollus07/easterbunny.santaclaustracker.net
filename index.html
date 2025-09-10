@@ -1204,12 +1204,6 @@ function updateMarker(reset) {
     diffLat = endlat - startlat;
     diffLng = endlon - startlon;
 
-    if (diffLng > 200) {
-      diffLng = diffLng - 360;
-    } else if (diffLng < -200) {
-      diffLng = diffLng + 360
-    }
-
 
     var newLatLng = L.latLng(startlat, startlon);
     var offpoint = map.latLngToContainerPoint(newLatLng);
@@ -1265,7 +1259,7 @@ function updateMarker(reset) {
   var offpoint = map.latLngToContainerPoint(newLatLng);
   offpoint.y = offpoint.y - pxoffset;
   if (mapCentered == true) {
-      map.panTo(map.containerPointToLatLng(offpoint));
+      map.setView(map.containerPointToLatLng(offpoint), map.getZoom(), { animate: true, pan: { duration: 1 } });
   }
 
   bunnyMarker.setLatLng(newLatLng);
@@ -1377,9 +1371,9 @@ function trigger() {
     endDistance = routedata['destinations'][(datarow).toString()]['distance-km']
     speed = routedata['destinations'][(datarow - 1).toString()]['speed-kph']
     startlat = routedata['destinations'][(datarow - 1).toString()]['lat']
-    startlon = routedata['destinations'][(datarow - 1).toString()]['lng']
+    startlon = routedata['destinations'][(datarow - 1).toString()]['unwrappedLng']
     endlat = routedata['destinations'][datarow.toString()]['lat']
-    endlon = routedata['destinations'][datarow.toString()]['lng']
+    endlon = routedata['destinations'][datarow.toString()]['unwrappedLng']
     if (ptstate_switch == true) {
       laststop = routedata['destinations'][(datarow - 1).toString()]['city'] + ', ' + routedata['destinations'][(datarow - 1).toString()]['region']
       document.getElementById("lastseen").innerHTML = laststop
@@ -1701,6 +1695,17 @@ function callback(json) {
   }
   console.log("parsing route data");
   routedata = JSON.parse(JSON.stringify(json))
+  var lastUnwrappedLng = 0;
+  for (var i = 0; i <= endrow; i++) {
+    if (routedata['destinations'][i.toString()]) {
+        var dest = routedata['destinations'][i.toString()];
+        const l1 = lastUnwrappedLng;
+        const l2 = dest['lng'];
+        const k = Math.round((l1 - l2) / 360);
+        dest['unwrappedLng'] = l2 + 360 * k;
+        lastUnwrappedLng = dest['unwrappedLng'];
+    }
+  }
   console.log("route data parsed");
   for (var i = 0; i <= endrow; i++) {
     if (routedata['destinations'][i.toString()]['unixarrival'] < ts) {
@@ -1755,16 +1760,11 @@ function callback(json) {
   // If we're not handling post-tracking run the usual stuff - No PT
   if (pt_state == false) {
     startlat = routedata['destinations'][(datarow - 1).toString()]['lat']
-    startlon = routedata['destinations'][(datarow - 1).toString()]['lng']
+    startlon = routedata['destinations'][(datarow - 1).toString()]['unwrappedLng']
     endlat = routedata['destinations'][datarow.toString()]['lat']
-    endlon = routedata['destinations'][datarow.toString()]['lng']
+    endlon = routedata['destinations'][datarow.toString()]['unwrappedLng']
     diffLat = endlat - startlat;
     diffLng = endlon - startlon;
-    if (diffLng > 200) {
-      diffLng = diffLng - 360;
-    } else if (diffLng < -200) {
-      diffLng = diffLng + 360
-    }
     iters = (Math.floor(ts) - routedata['destinations'][(datarow - 1).toString()]['unixarrival'])
     var iters_unrounded = ts - routedata['destinations'][(datarow - 1).toString()]['unixarrival']
     document.getElementById("lastseen").innerHTML = laststop
@@ -1874,19 +1874,23 @@ var bunnyMarker;
 
 var streetLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
-    attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    worldCopyJump: true
 });
 
 var satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-    attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+    attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
+    worldCopyJump: true
 });
 
 var hybridLayer = L.layerGroup([
     L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
+        worldCopyJump: true
     }),
     L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
-        attribution: ''
+        attribution: '',
+        worldCopyJump: true
     })
 ]);
 
@@ -1962,16 +1966,11 @@ function resetMap(forcedoption) {
       maplng = endlon_initMap;
     } else {
       var startlat_initMap = routedata['destinations'][(datarow - 1).toString()]['lat']
-      var startlon_initMap = routedata['destinations'][(datarow - 1).toString()]['lng']
+      var startlon_initMap = routedata['destinations'][(datarow - 1).toString()]['unwrappedLng']
       endlat_initMap = routedata['destinations'][datarow.toString()]['lat']
-      endlon_initMap = routedata['destinations'][datarow.toString()]['lng']
+      endlon_initMap = routedata['destinations'][datarow.toString()]['unwrappedLng']
       var diffLat_initMap = endlat_initMap - startlat_initMap;
       var diffLng_initMap = endlon_initMap - startlon_initMap;
-      if (diffLng_initMap > 200) {
-        diffLng_initMap = diffLng_initMap - 360;
-      } else if (diffLng_initMap < -200) {
-        diffLng_initMap = diffLng_initMap + 360
-      }
       var timediff_initMap = routedata['destinations'][datarow.toString()]['unixarrival'] - routedata['destinations'][(datarow - 1).toString()]['unixarrival']
       var seconds_initMap = ts - routedata['destinations'][(datarow - 1).toString()]['unixarrival']
       maplat = startlat_initMap + (diffLat_initMap * (seconds_initMap / timediff_initMap))
@@ -2056,17 +2055,22 @@ function resetMap(forcedoption) {
         current_icon = iss_icon;
       }
 
-      marker = L.marker([routedata['destinations'][i.toString()]['lat'], routedata['destinations'][i.toString()]['lng']], {
-        icon: current_icon,
-        title: routedata['destinations'][i.toString()]['city'] + ", " + routedata['destinations'][i.toString()]['region'] + "\nArrived: " + timestring + " " + local_abbrv + "\n" + "For more info, click on this basket!",
-        zIndexOffset: i
-      }).addTo(map);
+      var lat = routedata['destinations'][i.toString()]['lat'];
+      var lng = routedata['destinations'][i.toString()]['lng'];
 
-      marker.on('click', (function (marker, i) {
-        return function() {
-          renderesd((i).toString())
-        }
-      })(marker, i))
+      for (var j = -1; j <= 1; j++) {
+          marker = L.marker([lat, lng + (360 * j)], {
+            icon: current_icon,
+            title: routedata['destinations'][i.toString()]['city'] + ", " + routedata['destinations'][i.toString()]['region'] + "\nArrived: " + timestring + " " + local_abbrv + "\n" + "For more info, click on this basket!",
+            zIndexOffset: i
+          }).addTo(map);
+
+          marker.on('click', (function (marker, i) {
+            return function() {
+              renderesd((i).toString())
+            }
+          })(marker, i))
+      }
     }
   }
 
@@ -2515,9 +2519,9 @@ function updateSettings() {
 function prerenderesd(routestep) {
   if (mapCentered == false || tracking_over == true) {
     var lat = routedata['destinations'][routestep.toString()]['lat']
-    var lng = routedata['destinations'][routestep.toString()]['lng']
+    var lng = routedata['destinations'][routestep.toString()]['unwrappedLng']
     var newLatLng = L.latLng(lat, lng)
-    map.panTo(newLatLng);
+    map.setView(newLatLng, map.getZoom(), { animate: true, pan: { duration: 1 } });
   }
   renderesd(routestep)
   $("#esdModal").scrollTop(0)
