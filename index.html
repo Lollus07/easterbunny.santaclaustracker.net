@@ -412,7 +412,7 @@ var ls_avail = true;
 var appearance = "automatic";
 var mapmode = "street";
 var bunnybounce = "off";
-var weathersummary = "off";
+var weathersummary = "on";
 var ebarrival = "on";
 var zoomarg_override = "off";
 var zoomarg_override_level = "5";
@@ -1478,6 +1478,68 @@ var ebarrival_secdiff;
 var ebarrival_avail = false;
 var ebarrival_interval;
 var ebarrival_showafter;
+var openWeatherMapApiKey = "673c9cccbac93ac9ee8450ebdb9bb7ec";
+
+function fetchWeather(lat, lon, routestep) {
+    $("#esdWeather").html("Loading...");
+    $("#esdWeather2").html("");
+    $("#esdWeatherIcon").removeClass();
+
+    var apiUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${openWeatherMapApiKey}&units=metric`;
+
+    fetch(apiUrl)
+        .then(response => response.json())
+        .then(data => {
+            var weatherData = {
+                tempC: Math.round(data.main.temp),
+                tempF: Math.round((data.main.temp * 9/5) + 32),
+                summary: data.weather[0].main,
+                icon: getWeatherIcon(data.weather[0].icon)
+            };
+
+            if (units == "imperial") {
+                $("#esdWeather").html(weatherData.tempF + "°F");
+            } else if (units == "metric") {
+                $("#esdWeather").html(weatherData.tempC + "°C");
+            }
+
+            $("#esdWeather2").html(weatherData.summary);
+            var classicon = "wi-forecast-io-" + weatherData.icon;
+            $("#esdWeatherIcon").addClass("wi").addClass(classicon).prop("title", weatherData.summary).attr("aria-label", weatherData.summary);
+        })
+        .catch(error => {
+            console.error("Error fetching weather data:", error);
+            $("#esdWeather").html("N/A");
+            $("#esdWeather2").html("Error");
+        });
+}
+
+function getWeatherIcon(iconCode) {
+    // This function maps OpenWeatherMap icon codes to the weather-icons class names
+    // A full mapping can be found at: https://erikflowers.github.io/weather-icons/
+    // This is a simplified mapping.
+    switch (iconCode) {
+        case '01d': return 'day-sunny';
+        case '01n': return 'night-clear';
+        case '02d': return 'day-cloudy';
+        case '02n': return 'night-alt-cloudy';
+        case '03d':
+        case '03n':
+        case '04d':
+        case '04n': return 'cloudy';
+        case '09d':
+        case '09n': return 'showers';
+        case '10d': return 'day-rain';
+        case '10n': return 'night-alt-rain';
+        case '11d':
+        case '11n': return 'thunderstorm';
+        case '13d':
+        case '13n': return 'snow';
+        case '50d':
+        case '50n': return 'fog';
+        default: return 'na';
+    }
+}
 
 // https://stackoverflow.com/a/27943
 function haversineCalc(lat1,lon1,lat2,lon2) {
@@ -2582,11 +2644,9 @@ function renderesd(routestep) {
   var descr = routedata['destinations'][routestep.toString()]['descr']
   var countrycode = routedata['destinations'][routestep.toString()]['countrycode']
   var classname = "flag-icon-" + countrycode
-  var tempF = routedata['destinations'][routestep.toString()]['weather']['tempF']
-  var tempC = routedata['destinations'][routestep.toString()]['weather']['tempC']
-  var summary = routedata['destinations'][routestep.toString()]['weather']['summary']
-  var icon = routedata['destinations'][routestep.toString()]['weather']['icon']
-  var classicon = "wi-forecast-io-" + icon;
+  var lat = routedata['destinations'][routestep.toString()]['lat']
+  var lng = routedata['destinations'][routestep.toString()]['lng']
+  fetchWeather(lat, lng, routestep);
 
   // New localization for ESD
   if (browser_name == "Safari" && browser_version <= 9) {
@@ -2622,20 +2682,13 @@ function renderesd(routestep) {
 
   if (units == "imperial") {
     $("#esdElevation").html(elev_feet + " ft")
-    $("#esdWeather").html(tempF + "°F")
   } else if (units == "metric") {
     $("#esdElevation").html(elev + " m")
-    $("#esdWeather").html(tempC + "°C")
   }
 
   $("#esdDescr").html(descr)
   $("#esdHref").attr("href", wikisource)
   $("#esdHrefText").html(wikisource)
-  $("#esdWeather2").html(summary)
-  $("#esdWeatherIcon").removeClass();
-  $("#esdWeatherIcon").addClass("wi").addClass(classicon)
-  $("#esdWeatherIcon").prop("title", summary)
-  $("#esdWeatherIcon").prop("aria-label", summary)
   balert_hide()
   $("#esdModal").modal('show')
 
@@ -3531,7 +3584,6 @@ function esdUserLocal() {
         <span id="esdDescr"></span>
         <hr class="styledhr">
         Source: <a class="linkwrap" id="esdHref" href="" target="_blank"><span id="esdHrefText"></span></a> <br>
-        <small>Weather data is for demonstration purposes only.</small>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
