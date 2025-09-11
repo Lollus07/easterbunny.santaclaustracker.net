@@ -11,6 +11,10 @@ This version has been specifically adapted to use free alternatives for services
 
 The goal of these changes is to provide a fully-featured Easter Bunny tracking experience that can be self-hosted with minimal cost and complexity.
 
+## A Note on Code Quality
+
+Like the original `track.easterbunny.cc` v5.5.1, this codebase is built on what the original author described as "spaghetti code". For now, the focus has been on swapping paid APIs for free alternatives, and the underlying code structure has been kept as-is.
+
 # Getting Started
 
 To get started with this modified tracker, you'll need:
