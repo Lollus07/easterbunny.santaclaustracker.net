@@ -340,6 +340,12 @@
     font-feature-settings: "liga"
   }
 
+  .leaflet-right .leaflet-control-zoom {
+    margin-right: 22px;
+  }
+  .leaflet-bottom .leaflet-control-zoom {
+    margin-bottom: 30px;
+  }
 </style>
 <script>
 
@@ -1214,43 +1220,6 @@ function updateMarker(reset) {
       map.panTo(map.containerPointToLatLng(offpoint));
     }
 
-    var basket_icon_url = "/assets/icons/basket-96.png";
-    var basket_icon_size = [24, 24];
-
-    var unixstamp = new Date(routedata['destinations'][(datarow - 1).toString()]['unixarrival'] * 1000)
-    var momentobj = moment(routedata['destinations'][(datarow - 1).toString()]['unixarrival'] * 1000)
-    var timestring = momentobj.format("LL, LT")
-
-    var local_abbr = moment.tz.guess(true);
-    var local_abbrv = moment.tz.zone(local_abbr).abbr(unixstamp);
-
-    if (routedata['destinations'][(datarow - 1).toString()]['city'] == "International Space Station") {
-        basket_icon_url = "/assets/icons/iss-96-3.png";
-    }
-
-    var basket_icon = L.icon({
-        iconUrl: basket_icon_url,
-        iconSize: basket_icon_size
-    });
-
-    if (routedata['destinations'][(datarow - 1).toString()]['city'] != home_stop) {
-      setTimeout(function (datarow) {
-      var marker = L.marker([routedata['destinations'][(datarow - 1).toString()]['lat'], routedata['destinations'][(datarow - 1).toString()]['lng']], {
-        icon: basket_icon,
-        title: routedata['destinations'][(datarow - 1).toString()]['city'] + ", " + routedata['destinations'][(datarow - 1).toString()]['region'] +
-      "\nArrived: " + timestring + " " + local_abbrv + "\n" + "For more info, click on this basket!",
-        zIndexOffset: datarow - 1
-      }).addTo(map);
-
-      marker.on('click', (function (marker, datarow) {
-          return function() {
-            renderesd((datarow - 1).toString())
-          }
-        })(marker, datarow));
-
-      }, 1000, datarow)
-    }
-
     return
   }
   var lat = startlat + (diffLat * (modifier / seconds))
@@ -1336,6 +1305,7 @@ function trigger() {
     datarow = datarow + 1
   } else {
   datarow = datarow + 1
+  addAllGiftMarkers();
   iters = 0;
   var ptstate_switch = false;
   if (routedata['destinations'][(datarow - 1).toString()]['region'] != "pt" && pt_state == true) {
@@ -1871,6 +1841,9 @@ function callback(json) {
 
 var map;
 var bunnyMarker;
+var giftMarkersLayer;
+var basket_icon;
+var iss_icon;
 
 var streetLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
@@ -1893,6 +1866,57 @@ var hybridLayer = L.layerGroup([
         worldCopyJump: true
     })
 ]);
+
+basket_icon = L.icon({
+  iconUrl: "/assets/icons/basket-96.png",
+  iconSize: [24, 24]
+});
+
+iss_icon = L.icon({
+  iconUrl: "/assets/icons/iss-96-3.png",
+  iconSize: [24, 24]
+});
+
+function addAllGiftMarkers() {
+  if (giftMarkersLayer) {
+    giftMarkersLayer.clearLayers();
+  }
+  for (var i = 0; i < datarow; i++) {
+    if (routedata['destinations'][i.toString()]['city'] == home_stop || routedata['destinations'][i.toString()]['region'] == "pt") {
+      continue
+    }
+
+    var unixstamp = new Date(routedata['destinations'][i.toString()]['unixarrival'] * 1000)
+    var momentobj = moment(routedata['destinations'][i.toString()]['unixarrival'] * 1000)
+    var timestring = momentobj.format("LL, LT")
+
+    var local_abbr = moment.tz.guess(true);
+    var local_abbrv = moment.tz.zone(local_abbr).abbr(unixstamp);
+
+    var marker;
+    var current_icon = basket_icon;
+    if (routedata['destinations'][i.toString()]['city'] == "International Space Station") {
+      current_icon = iss_icon;
+    }
+
+    var lat = routedata['destinations'][i.toString()]['lat'];
+    var lng = routedata['destinations'][i.toString()]['lng'];
+
+    for (var j = -1; j <= 1; j++) {
+        marker = L.marker([lat, lng + (360 * j)], {
+          icon: current_icon,
+          title: routedata['destinations'][i.toString()]['city'] + ", " + routedata['destinations'][i.toString()]['region'] + "\nArrived: " + timestring + " " + local_abbrv + "\n" + "For more info, click on this basket!",
+          zIndexOffset: i
+        }).addTo(giftMarkersLayer);
+
+        marker.on('click', (function (marker, i) {
+          return function() {
+            renderesd((i).toString())
+          }
+        })(marker, i))
+    }
+  }
+}
 
 function resetMap(forcedoption) {
   if (mapCentered == true || forcedoption == true) {
@@ -1980,7 +2004,7 @@ function resetMap(forcedoption) {
 
     var map_settings = {
       center: [maplat, maplng],
-      zoomControl: true,
+      zoomControl: false,
     }
 
     if (datarow < endrow_plusone && pt_state == false) {
@@ -1990,6 +2014,8 @@ function resetMap(forcedoption) {
     }
 
     map = L.map('map', map_settings);
+
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
 
     if (mapmode == "street") {
         streetLayer.addTo(map);
@@ -2012,16 +2038,6 @@ function resetMap(forcedoption) {
       iconSize: [60, 60]
     });
 
-    var basket_icon = L.icon({
-      iconUrl: "/assets/icons/basket-96.png",
-      iconSize: [24, 24]
-    });
-
-    var iss_icon = L.icon({
-      iconUrl: "/assets/icons/iss-96-3.png",
-      iconSize: [24, 24]
-    });
-
     var marker_options = {
       icon: bunny_icon,
       clickable: false,
@@ -2029,6 +2045,7 @@ function resetMap(forcedoption) {
     }
 
     bunnyMarker = L.marker([maplat, maplng], marker_options).addTo(map);
+    giftMarkersLayer = L.layerGroup().addTo(map);
 
     updateDFYmetric()
 
@@ -2037,41 +2054,7 @@ function resetMap(forcedoption) {
       $("#centerbutton-text").hide()
     }
 
-    for (i = 0; i < datarow; i++) {
-      if (routedata['destinations'][i.toString()]['city'] == home_stop || routedata['destinations'][i.toString()]['region'] == "pt") {
-        continue
-      }
-
-      var unixstamp = new Date(routedata['destinations'][i.toString()]['unixarrival'] * 1000)
-      var momentobj = moment(routedata['destinations'][i.toString()]['unixarrival'] * 1000)
-      var timestring = momentobj.format("LL, LT")
-
-      var local_abbr = moment.tz.guess(true);
-      var local_abbrv = moment.tz.zone(local_abbr).abbr(unixstamp);
-
-      var marker;
-      var current_icon = basket_icon;
-      if (routedata['destinations'][i.toString()]['city'] == "International Space Station") {
-        current_icon = iss_icon;
-      }
-
-      var lat = routedata['destinations'][i.toString()]['lat'];
-      var lng = routedata['destinations'][i.toString()]['lng'];
-
-      for (var j = -1; j <= 1; j++) {
-          marker = L.marker([lat, lng + (360 * j)], {
-            icon: current_icon,
-            title: routedata['destinations'][i.toString()]['city'] + ", " + routedata['destinations'][i.toString()]['region'] + "\nArrived: " + timestring + " " + local_abbrv + "\n" + "For more info, click on this basket!",
-            zIndexOffset: i
-          }).addTo(map);
-
-          marker.on('click', (function (marker, i) {
-            return function() {
-              renderesd((i).toString())
-            }
-          })(marker, i))
-      }
-    }
+    addAllGiftMarkers();
   }
 
 // Code for when the page comes into and out of view to make sure that our iterations are where they need to be
