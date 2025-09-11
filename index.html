@@ -1478,7 +1478,7 @@ var ebarrival_secdiff;
 var ebarrival_avail = false;
 var ebarrival_interval;
 var ebarrival_showafter;
-var openWeatherMapApiKey = "673c9cccbac93ac9ee8450ebdb9bb7ec";
+var openWeatherMapApiKey = "e767adc51eb3fc0e2ba5094711ef1b0b";
 
 function fetchWeather(lat, lon, routestep) {
     $("#esdWeather").html("Loading...");
@@ -2646,7 +2646,7 @@ function renderesd(routestep) {
   var classname = "flag-icon-" + countrycode
   var lat = routedata['destinations'][routestep.toString()]['lat']
   var lng = routedata['destinations'][routestep.toString()]['lng']
-  fetchWeather(lat, lng, routestep);
+  fetchWeather(lat, lng, routestep)
 
   // New localization for ESD
   if (browser_name == "Safari" && browser_version <= 9) {
