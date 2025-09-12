@@ -6,6 +6,7 @@ This version has been specifically adapted to use free alternatives for services
 
 ## Key Changes
 
+*   **Mapping Library**: This version uses **Leaflet.js**, a leading open-source mapping library, instead of Google Maps. This removes the need for a Google Maps API key.
 *   **Weather API**: The tracker has been updated to use the **OpenWeatherMap API** for weather data, which offers a generous free tier. This replaces the now-defunct Dark Sky API.
 *   **Geolocation**: The tracker now uses the browser's built-in **Geolocation API** to estimate the user's location for arrival time calculations. This removes the need to set up and host a separate, custom Geo API service.
 
