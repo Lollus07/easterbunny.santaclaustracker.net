@@ -1,0 +1,54 @@
+#map {
+    position: fixed !important;
+    height: 100% !important;
+    width: 100% !important;
+    z-index: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+.leaflet-container {
+    background: #212121;
+    font-family: inherit;
+}
+
+/* Bunny bounce animation
+   IMPORTANT: Uses margin-top instead of transform because Leaflet
+   positions markers via transform: translate3d(). Animating transform
+   would override Leaflet's positioning and make the icon disappear. */
+@keyframes bunny-bounce-anim {
+    0%   { margin-top: 0px; }
+    15%  { margin-top: -20px; }
+    30%  { margin-top: 0px; }
+    45%  { margin-top: -10px; }
+    60%  { margin-top: 0px; }
+    100% { margin-top: 0px; }
+}
+
+.bunny-bounce {
+    animation: bunny-bounce-anim 1.2s ease-in-out infinite !important;
+}
+
+.basket-tooltip {
+    font-size: 12px;
+    white-space: pre-line;
+    max-width: 250px;
+    line-height: 1.4;
+}
+
+.leaflet-control-zoom {
+    margin-top: 60px !important;
+}
+
+.leaflet-control-attribution {
+    font-size: 10px !important;
+    background: rgba(255,255,255,0.7) !important;
+}
+
+[data-dark="true"] .leaflet-control-attribution {
+    background: rgba(0,0,0,0.7) !important;
+    color: #aaa !important;
+}
+
+[data-dark="true"] .leaflet-control-attribution a {
+    color: #ccc !important;
+}

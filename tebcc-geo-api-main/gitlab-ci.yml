@@ -1,0 +1,24 @@
+image: alpine:3.18
+
+before_script:
+  - apk add openssh
+  - apk add --no-cache lftp
+
+deploy:
+  stage: deploy
+  script:
+    # Sync to FTP
+    - mkdir /root/.ssh                                # Create .ssh directory
+    - chmod 700 /root/.ssh                            # Set permissions
+    - touch /root/.ssh/known_hosts                    # Create known_hosts files
+    - chmod 600 /root/.ssh/known_hosts
+    - ssh-keyscan -p $SERVER_PORT -H $HOST >> /root/.ssh/known_hosts
+    - lftp -e "mirror -P 4 --transfer-all --reverse -X .*/ -X README.md --verbose /builds/tebcc/geo-api/ $SERVER_PATH; quit" -u $USERNAME,$PASSWORD sftp://$HOST -p $SERVER_PORT
+    - eval $(ssh-agent -s)
+    # If a command needs to be run such as Apache2 restart, do it here.
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - ssh $USERNAME@$HOST -p $SERVER_PORT "cd $SERVER_PATH && alembic upgrade head"
+    - ssh $USERNAME@$HOST -p $SERVER_PORT "service apache2 restart"
+  environment:
+    name: production
+    url: https://geoapi.easterbunny.cc

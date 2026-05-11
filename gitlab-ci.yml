@@ -1,0 +1,245 @@
+# 4-stage pipeline for TEBCC to get itself online.
+# In short...
+# First stage is route compilation on all branches.
+# Simultaneously we run a maxmind check (maxmind_check_update & maxmind_upload if needed).
+# Then we build the tracker once compilation is done, jobs depending on which branch we're in
+# Then we deploy the tracker, again depending on which branch since there's small differences on deployment depending on the environment
+
+stages:          
+  - maxmind
+  - compile
+  - build
+  - deploy
+
+route-compile:
+    stage: compile
+    image: python:3.12-bookworm
+    needs: []
+    rules:
+        - if: $CI_COMMIT_MESSAGE =~ /^skip compile/
+          when: never
+        - if: $CI_COMMIT_BRANCH == "dev"
+        - if: $CI_COMMIT_BRANCH == "staging"
+        - if: $CI_COMMIT_BRANCH == "main"
+    script:
+        - export DEBIAN_FRONTEND=noninteractive
+        - ln -fs /usr/share/zoneinfo/America/New_York /etc/localtime
+        - dpkg-reconfigure --frontend noninteractive tzdata
+        - python3 -m venv venv
+        - source venv/bin/activate
+        - pip3 install -r compiler/requirements.txt
+        - cd compiler && python3 compile.py
+    artifacts:
+        untracked: false
+        paths:
+            - compiler/route.json
+            - compiler/route_compiled.tsv
+            - .env*
+        expire_in: 7 days
+
+maxmind_check_update:
+    stage: maxmind
+    image: python:3.12-alpine3.19
+    needs: []
+    rules:
+        - if: $CI_COMMIT_BRANCH == "main"
+    script:
+        - pip3 install requests
+        - cd maxmind && python3 update.py
+    artifacts:
+        untracked: false
+        paths:
+            - maxmind/
+        reports:
+            dotenv: maxmind/update.env
+        expire_in: 7 days
+
+maxmind_upload:
+    stage: maxmind
+    image: alpine:3.19
+    needs: ["maxmind_check_update"]
+    rules:
+        - if: $CI_COMMIT_BRANCH == "main"
+    script:
+        - if [[ $(cat maxmind/update.env) != "MAXMIND_UPLOAD_RUN=true" ]]; then echo "Skipping MaxMind upload as there was no update required"; exit 0; fi;
+        - apk add openssh
+        - apk add --no-cache lftp
+        - mkdir /root/.ssh
+        - chmod 700 /root/.ssh
+        - touch /root/.ssh/known_hosts
+        - chmod 600 /root/.ssh/known_hosts
+        - ssh-keyscan -p $SERVER_PORT -H $HOST >> /root/.ssh/known_hosts
+        - lftp -e "put -O $GEOAPI_PATH maxmind/GeoLite2-City.mmdb; bye" -u $USERNAME,$PASSWORD sftp://$HOST -p $SERVER_PORT
+        - eval $(ssh-agent -s)
+        - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+        - ssh $USERNAME@$HOST -p $SERVER_PORT "service apache2 restart"
+    artifacts:
+        expire_in: 7 days
+        
+build_development:
+    stage: build
+    image: node:18-alpine3.19
+    needs: ["route-compile"]
+    rules:
+        - if: $CI_COMMIT_MESSAGE =~ /^skip build/
+          when: never
+        - if: $CI_COMMIT_BRANCH == "dev"
+    script:
+        - apk add git
+        - npm install
+        - npm run build:development
+    artifacts:
+        untracked: false
+        paths:
+            - build/
+        expire_in: 7 days
+
+build_staging:
+    stage: build
+    image: node:18-alpine3.19
+    needs: ["route-compile"]
+    rules:
+        - if: $CI_COMMIT_MESSAGE =~ /^skip build/
+          when: never
+        - if: $CI_COMMIT_BRANCH == "staging"
+    script:
+        - apk add git
+        - npm install
+        - npm run build:staging
+    artifacts:
+        untracked: false
+        paths:
+            - build/
+        expire_in: 7 days
+
+build_production:
+    stage: build
+    image: node:18-alpine3.19
+    needs: ["route-compile"]
+    rules:
+        - if: $CI_COMMIT_MESSAGE =~ /^skip build/
+          when: never
+        - if: $CI_COMMIT_BRANCH == "main"
+    script:
+        - apk add git
+        - npm install
+        - npm run build:production
+    artifacts:
+        untracked: false
+        paths:
+            - build/
+        expire_in: 7 days
+
+deploy_development:
+    stage: deploy
+    image: alpine:3.19
+    needs: ["build_development", "route-compile"]
+    environment:
+        name: nonprod
+        url: https://nonprod.easterbunny.cc
+    rules:
+        - if: $CI_COMMIT_BRANCH == "dev"
+    script:
+        - apk add openssh
+        - apk add --no-cache lftp
+        - mkdir /root/.ssh
+        - chmod 700 /root/.ssh
+        - touch /root/.ssh/known_hosts
+        - chmod 600 /root/.ssh/known_hosts
+        - ssh-keyscan -p $SERVER_PORT -H $HOST >> /root/.ssh/known_hosts
+        # This outputs the entire build/ folder to the base folder of the remote server
+        - lftp -e "mirror -P 10 --transfer-all --reverse --delete -X .* -X .*/ -X assets/audio/* -X static/js/* -X static/css/* --verbose /builds/tebcc/tebcc-v6/build/ $SERVER_PATH/; quit" -u $USERNAME,$PASSWORD sftp://$HOST -p $SERVER_PORT
+        # This outputs the build/static/js folder to the appropriate folder of the remote server
+        - lftp -e "mirror -P 10 --transfer-all --reverse -X .* -X .*/ --verbose /builds/tebcc/tebcc-v6/build/static/js/ $SERVER_PATH/static/js/; quit" -u $USERNAME,$PASSWORD sftp://$HOST -p $SERVER_PORT
+        # This outputs the build/static/css folder to the appropriate folder of the remote server
+        - lftp -e "mirror -P 10 --transfer-all --reverse -X .* -X .*/ --verbose /builds/tebcc/tebcc-v6/build/static/css/ $SERVER_PATH/static/css/; quit" -u $USERNAME,$PASSWORD sftp://$HOST -p $SERVER_PORT
+        # This outputs the entire compiler/ folder to the /static/routes/ folder of the remote server
+        - lftp -e "mirror -P 10 --include "route.json" --reverse --delete -X .* -X .*/ -X ./*/ --verbose /builds/tebcc/tebcc-v6/compiler/ $SERVER_PATH/static/routes/; quit" -u $USERNAME,$PASSWORD sftp://$HOST -p $SERVER_PORT
+        # This transfers the js_purge.py file to the base folder of the remove server.
+        - lftp -e "mirror -P 10 --transfer-all --reverse -X .* -X .*/ --verbose /builds/tebcc/tebcc-v6/tools/ $SERVER_PATH/tools/; quit" -u $USERNAME,$PASSWORD sftp://$HOST -p $SERVER_PORT
+        # This outputs the entire compiler/audio folder to the /assets/audio/ folder of the remote server
+        - lftp -e "mirror -P 10 --only-missing --reverse -X .* -X .*/ --verbose /builds/tebcc/tebcc-v6/compiler/audio/ $SERVER_PATH/assets/audio/; quit" -u $USERNAME,$PASSWORD sftp://$HOST -p $SERVER_PORT
+        # Run the JS purge script after uploading all bundles
+        - eval $(ssh-agent -s)
+        - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+        - ssh $USERNAME@$HOST -p $SERVER_PORT "cd $SERVER_PATH && python3 tools/js_purge.py --purge_days 7"
+    artifacts:
+        expire_in: 7 days
+
+deploy_staging:
+    stage: deploy
+    image: alpine:3.19
+    needs: ["build_staging", "route-compile"]
+    environment:
+        name: staging
+        url: https://staging.easterbunny.cc
+    rules:
+        - if: $CI_COMMIT_BRANCH == "staging"
+    script:
+        - apk add openssh
+        - apk add --no-cache lftp
+        - mkdir /root/.ssh
+        - chmod 700 /root/.ssh
+        - touch /root/.ssh/known_hosts
+        - chmod 600 /root/.ssh/known_hosts
+        - ssh-keyscan -p $SERVER_PORT -H $HOST >> /root/.ssh/known_hosts
+        # This outputs the entire build/ folder to the base folder of the remote server
+        - lftp -e "mirror -P 10 --transfer-all --reverse --delete -X .* -X .*/ -X assets/audio/* -X static/js/* -X static/css/* --verbose /builds/tebcc/tebcc-v6/build/ $SERVER_PATH/; quit" -u $USERNAME,$PASSWORD sftp://$HOST -p $SERVER_PORT
+        # This outputs the build/static/js folder to the appropriate folder of the remote server
+        - lftp -e "mirror -P 10 --transfer-all --reverse -X .* -X .*/ --verbose /builds/tebcc/tebcc-v6/build/static/js/ $SERVER_PATH/static/js/; quit" -u $USERNAME,$PASSWORD sftp://$HOST -p $SERVER_PORT
+        # This outputs the build/static/css folder to the appropriate folder of the remote server
+        - lftp -e "mirror -P 10 --transfer-all --reverse -X .* -X .*/ --verbose /builds/tebcc/tebcc-v6/build/static/css/ $SERVER_PATH/static/css/; quit" -u $USERNAME,$PASSWORD sftp://$HOST -p $SERVER_PORT
+        # This outputs the entire compiler/ folder to the /static/routes/ folder of the remote server
+        - lftp -e "mirror -P 10 --include "route.json" --reverse --delete -X .* -X .*/ -X ./*/ --verbose /builds/tebcc/tebcc-v6/compiler/ $SERVER_PATH/static/routes/; quit" -u $USERNAME,$PASSWORD sftp://$HOST -p $SERVER_PORT
+        # This transfers the js_purge.py file to the base folder of the remove server.
+        - lftp -e "mirror -P 10 --transfer-all --reverse -X .* -X .*/ --verbose /builds/tebcc/tebcc-v6/tools/ $SERVER_PATH/tools/; quit" -u $USERNAME,$PASSWORD sftp://$HOST -p $SERVER_PORT
+        # This outputs the entire compiler/audio folder to the /assets/audio/ folder of the remote server
+        - lftp -e "mirror -P 10 --only-missing --reverse -X .* -X .*/ --verbose /builds/tebcc/tebcc-v6/compiler/audio/ $SERVER_PATH/assets/audio/; quit" -u $USERNAME,$PASSWORD sftp://$HOST -p $SERVER_PORT
+        # Run the JS purge script after uploading all bundles
+        - eval $(ssh-agent -s)
+        - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+        - ssh $USERNAME@$HOST -p $SERVER_PORT "cd $SERVER_PATH && python3 tools/js_purge.py --purge_days 30"
+    artifacts:
+        expire_in: 7 days
+        
+deploy_production:
+    stage: deploy
+    image: alpine:3.19
+    needs: ["build_production", "route-compile"]
+    environment:
+        name: production
+        url: https://easterbunny.santaclaustracker.net
+    rules:
+        - if: $CI_COMMIT_BRANCH == "main"
+    script:
+        - apk add openssh
+        - apk add --no-cache lftp
+        - mkdir /root/.ssh
+        - chmod 700 /root/.ssh
+        - touch /root/.ssh/known_hosts
+        - chmod 600 /root/.ssh/known_hosts
+        - ssh-keyscan -p $SERVER_PORT -H $HOST >> /root/.ssh/known_hosts
+        # This outputs the entire build/ folder to the base folder of the remote server
+        - lftp -e "mirror -P 10 --transfer-all --reverse --delete -X .* -X .*/ -X assets/audio/* -X static/js/* -X static/css/* --verbose /builds/tebcc/tebcc-v6/build/ $SERVER_PATH/; quit" -u $USERNAME,$PASSWORD sftp://$HOST -p $SERVER_PORT
+        # This outputs the build/static/js folder to the appropriate folder of the remote server
+        - lftp -e "mirror -P 10 --transfer-all --reverse -X .* -X .*/ --verbose /builds/tebcc/tebcc-v6/build/static/js/ $SERVER_PATH/static/js/; quit" -u $USERNAME,$PASSWORD sftp://$HOST -p $SERVER_PORT
+        # This outputs the build/static/css folder to the appropriate folder of the remote server
+        - lftp -e "mirror -P 10 --transfer-all --reverse -X .* -X .*/ --verbose /builds/tebcc/tebcc-v6/build/static/css/ $SERVER_PATH/static/css/; quit" -u $USERNAME,$PASSWORD sftp://$HOST -p $SERVER_PORT
+        # This outputs the entire compiler/ folder to the /static/routes/ folder of the remote server
+        - lftp -e "mirror -P 10 --include "route.json" --reverse --delete -X .* -X .*/ -X ./*/ --verbose /builds/tebcc/tebcc-v6/compiler/ $SERVER_PATH/static/routes/; quit" -u $USERNAME,$PASSWORD sftp://$HOST -p $SERVER_PORT
+        # This transfers the js_purge.py file to the base folder of the remove server.
+        - lftp -e "mirror -P 10 --transfer-all --reverse -X .* -X .*/ --verbose /builds/tebcc/tebcc-v6/tools/ $SERVER_PATH/tools/; quit" -u $USERNAME,$PASSWORD sftp://$HOST -p $SERVER_PORT
+        # This outputs the entire compiler/audio folder to the /assets/audio/ folder of the remote server
+        - lftp -e "mirror -P 10 --only-missing --reverse -X .* -X .*/ --verbose /builds/tebcc/tebcc-v6/compiler/audio/ $SERVER_PATH/assets/audio/; quit" -u $USERNAME,$PASSWORD sftp://$HOST -p $SERVER_PORT
+        # This throws up the route to a non-cached on WordPress
+        # At some point, we should call CloudFlare to turn off caching
+        - lftp -e "mirror -P 10 --include "route.json" --reverse --delete -X .* -X .*/ --verbose /builds/tebcc/tebcc-v6/compiler/ $UNCACHED_ROUTE; quit" -u $USERNAME,$PASSWORD sftp://$HOST -p $SERVER_PORT
+        # Run the JS purge script after uploading all bundles
+        - eval $(ssh-agent -s)
+        - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+        - ssh $USERNAME@$HOST -p $SERVER_PORT "cd $SERVER_PATH && python3 tools/js_purge.py --purge_days 60"
+    artifacts:
+        expire_in: 7 days
+
+variables:
+    GIT_SUBMODULE_STRATEGY: recursive
