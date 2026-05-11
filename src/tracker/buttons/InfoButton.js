@@ -84,9 +84,9 @@ export default function InfoButton(props) {
                                 <MDBBtn className='btn-close' color='none' onClick={toggleInfoModal} title="Click to close this modal"></MDBBtn>
                             </MDBModalHeader>
                             <MDBModalBody>
-                                easterbunny.santaclaustracker.net has shut down and will no longer run. <a href="/news/#pid-141" rel="noopener" target="_blank">Click here for more information</a>.
+                                We're back! Welcome to the new version of easterbunny.santaclaustracker.net.
                                 <hr></hr>
-                                v2.0.0 · Based on track.easterbunny.cc v7.1.7 source code · &copy; 2024 track.easterbunny.cc<br></br>
+                                v2.0.0 (35d49e4) · Based on track.easterbunny.cc v7.1.7 source code · &copy; 2024 track.easterbunny.cc<br></br>
                                 <a href="/faq/" rel="noopener" target="_blank">FAQs</a> · <a href="/news/" rel="noopener" target="_blank">News</a> · <a href="/privacy/" rel="noopener" target="_blank">Privacy</a> · <a href="/acknowledgements/" rel="noopener" target="_blank">Acknowledgements</a>
                             </MDBModalBody>
                             <MDBModalFooter>
@@ -116,7 +116,7 @@ export default function InfoButton(props) {
                         <MDBModalBody>
                             { props.dataMgr.routeState === 3 ? (
                                 <>
-                                    easterbunny.santaclaustracker.net will no longer run after Easter 2024. <a href="/news/#pid-141" target="_blank" rel="noreferrer">Read the announcement here.</a>
+                                    We're back! Welcome to the new version of easterbunny.santaclaustracker.net.
                                     <hr></hr>
                                 </>
                             ) : (<></>)}
@@ -125,7 +125,7 @@ export default function InfoButton(props) {
                             Got any questions? <a href="/faq/" rel="noopener" target="_blank">Check out our FAQs</a>.<br></br>
 
                             <hr></hr>
-                            v2.0.0 · Based on track.easterbunny.cc v7.1.7 source code · &copy; 2024 track.easterbunny.cc<br></br>
+                            v2.0.0 (35d49e4) · Based on track.easterbunny.cc v7.1.7 source code · &copy; 2024 track.easterbunny.cc<br></br>
                             <a href="/news/" rel="noopener" target="_blank">News</a> · <a href="/privacy/" rel="noopener" target="_blank">Privacy</a> · <a href="/acknowledgements/" rel="noopener" target="_blank">Acknowledgements</a>
                         </MDBModalBody>
                         <MDBModalFooter>

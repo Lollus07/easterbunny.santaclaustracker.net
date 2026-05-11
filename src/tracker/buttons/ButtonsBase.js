@@ -1,6 +1,6 @@
 import React from "react";
 import InfoButton from "./InfoButton";
-import DonateButton from "./DonateButton";
+import BugButton from "./BugButton";
 import SettingsButton from "./SettingsButton";
 import "./Buttons.css"
 import UncenterButton from "./UncenterButton";
@@ -21,7 +21,7 @@ export default function ButtonsBase(props) {
             <FullscreenButton settingsMgr={props.settingsMgr} />
             <SettingsButton settingsMgr={props.settingsMgr} dataMgr={props.dataMgr} geoMetrics={props.geoMetrics} />
             <InfoButton settingsMgr={props.settingsMgr} dataMgr={props.dataMgr} />
-            <DonateButton />
+            <BugButton />
         </div>
     )
 }

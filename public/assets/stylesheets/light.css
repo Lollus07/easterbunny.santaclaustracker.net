@@ -1,23 +1,23 @@
-/*  Easter Bunny Tracker (easterbunny.santaclaustracker.net) CSS Assets v7.1.7
-    Copyright (C) 2024  easterbunny.santaclaustracker.net 
+/*  Easter Bunny Tracker (track.easterbunny.cc) CSS Assets v7.1.7
+    Copyright (C) 2024  track.easterbunny.cc 
     
-    easterbunny.santaclaustracker.net is free software: you can redistribute it and/or modify
+    track.easterbunny.cc is free software: you can redistribute it and/or modify
     it under the terms of the GNU Affero General Public License as published by
     the Free Software Foundation, either version 3 of the License, or
     (at your option) any later version.
 
-    easterbunny.santaclaustracker.net is distributed in the hope that it will be useful,
+    track.easterbunny.cc is distributed in the hope that it will be useful,
     but WITHOUT ANY WARRANTY; without even the implied warranty of
     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
     GNU Affero General Public License for more details.
 
     You should have received a copy of the GNU Affero General Public License
-    along with easterbunny.santaclaustracker.net.  If not, see <https://www.gnu.org/licenses/>.
+    along with track.easterbunny.cc.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 /*
     Source code is available at https://gitlab.com/track-easterbunny-cc/tebcc
-    License is available at https://easterbunny.santaclaustracker.net/license
+    License is available at https://track.easterbunny.cc/license
 */
 
 .top-card {
@@ -95,4 +95,5 @@ code {
 .defaultZoom {
     color: #000000
 }
+
 
