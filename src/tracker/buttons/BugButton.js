@@ -30,7 +30,7 @@ export default function BugButton() {
                             <br></br><br></br>
                             You can send a detailed report directly via email to:
                             <br></br>
-                            <a href="mailto:lollodimasi07@gmail.com" style={{ fontWeight: "bold" }}>lollodimasi07@gmail.com</a>
+                            <a href="mailto:support@santaclaustracker.net" style={{ fontWeight: "bold" }}>support@santaclaustracker.net</a>
                             <hr></hr>
                             Please include a screenshot or a description of the steps to reproduce the problem. Thank you for your support!
                         </MDBModalBody>

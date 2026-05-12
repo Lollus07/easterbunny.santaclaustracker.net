@@ -67,7 +67,7 @@ class HelpSettings extends React.Component {
             <h5>Tracker Help</h5>
             If you're having problems with the tracker, there's plenty of ways to hopefully solve your issue. <br></br><br></br>
             Common issues can be fixed by resetting tracker settings to their defaults & refreshing the tracker, or by using the tracker in an incognito/private window. Also try seeing if your issue is listed in the <a href="/knownissues" target="_blank">Known Issues</a> page.<br></br><br></br>
-            If your issue still persists, you can contact us for help over email: <a href="mailto:support@easterbunny.cc" target="_blank" rel="noreferrer">support@easterbunny.cc</a>. <br></br><br></br>
+            If your issue still persists, you can contact us for help over email: <a href="mailto:support@santaclaustracker.net" target="_blank" rel="noreferrer">support@santaclaustracker.net</a>. <br></br><br></br>
             Support is available throughout tracking and we'll respond within a couple of hours.
             <hr></hr>
             <h5>Diagnostic information</h5>
