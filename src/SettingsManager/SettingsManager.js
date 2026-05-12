@@ -41,6 +41,7 @@ class SettingsManager {
         this.ls_available = true
         this.smoothMovement_regupdate_intv = 2
         this.smoothMovement_mapupdate_intv = 4
+        this.smoothMovement_arrival_intv_ms = 33  // Default: 30fps arrival animation
         this.map_centered = true
         this.thirdBoxCorrectOrder = ["baskets", "carrots", "distancefromyou", "distance", "speed"]
         // Ads Flag is unused code in-place for v7 when we eventually figure out ads.
@@ -149,28 +150,33 @@ class SettingsManager {
     }
 
     updateMovementIntvs() {
-        // Movement timings
-        // Slowest: 200ms (% 4) reg update, 1000ms (% 20) map
-        // Slower: 100ms (% 2) reg update, 500ms (% 10) map
-        // Default: 100ms (% 2) reg update, 200ms (% 4) map
-        // Smoother: 50ms (% 1) reg update, 100ms (% 2) map
-        // Smoothest: 50ms (% 1) reg update, 50ms (% 1) map
+        // Movement timings (base watchdog tick = 50ms)
+        // Slowest:   Metric 5fps  (~200ms, %4),  Map 1fps  (~1000ms, %20), Arrival 15fps (~67ms)
+        // Slower:    Metric 10fps (~100ms, %2),  Map 2fps  (~500ms,  %10), Arrival 30fps (~33ms)
+        // Default:   Metric 10fps (~100ms, %2),  Map 5fps  (~200ms,  %4),  Arrival 30fps (~33ms)
+        // Smoother:  Metric 20fps (~50ms,  %1),  Map 10fps (~100ms,  %2),  Arrival 60fps (~16ms)
+        // Smoothest: Metric 20fps (~50ms,  %1),  Map 20fps (~50ms,   %1),  Arrival 60fps (~16ms)
 
         if (this.settings.smoothMovement === "slowest") {
             this.smoothMovement_regupdate_intv = 4
             this.smoothMovement_mapupdate_intv = 20
+            this.smoothMovement_arrival_intv_ms = 67   // ~15fps
         } else if (this.settings.smoothMovement === "slower") {
             this.smoothMovement_regupdate_intv = 2
             this.smoothMovement_mapupdate_intv = 10
+            this.smoothMovement_arrival_intv_ms = 33   // ~30fps
         } else if (this.settings.smoothMovement === "default") {
             this.smoothMovement_regupdate_intv = 2
             this.smoothMovement_mapupdate_intv = 4
+            this.smoothMovement_arrival_intv_ms = 33   // ~30fps
         } else if (this.settings.smoothMovement === "smoother") {
             this.smoothMovement_regupdate_intv = 1
             this.smoothMovement_mapupdate_intv = 2
+            this.smoothMovement_arrival_intv_ms = 16   // ~60fps
         } else if (this.settings.smoothMovement === "smoothest") {
             this.smoothMovement_regupdate_intv = 1
             this.smoothMovement_mapupdate_intv = 1
+            this.smoothMovement_arrival_intv_ms = 16   // ~60fps
         }
     }
 

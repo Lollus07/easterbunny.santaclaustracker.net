@@ -341,8 +341,9 @@ class MapBase extends React.Component {
         })
         L.control.zoom({ position: 'bottomright' }).addTo(this.map)
 
-        // Start smooth rendering loop
+        // Start rendering loop with per-component FPS control
         this._lastMapRenderTime = 0
+        this._lastArrivalRenderTime = 0
         this._renderLoopId = requestAnimationFrame(this._renderLoop)
 
         // Tile layers — Free and legal (No API Key required for basic usage)
@@ -420,14 +421,28 @@ class MapBase extends React.Component {
     _renderLoop = () => {
         if (!this.map) return
         const now = performance.now()
-        // Throttle map updates based on smoothMovement setting
-        // smoothMovement_mapupdate_intv is a multiplier of the 50ms watchdog interval
-        const intervalMs = this.settingsMgr.smoothMovement_mapupdate_intv * 50
-        if (now - this._lastMapRenderTime >= intervalMs) {
+
+        // Map position update: throttled by smoothMovement_mapupdate_intv * 50ms
+        const mapIntervalMs = this.settingsMgr.smoothMovement_mapupdate_intv * 50
+        if (now - this._lastMapRenderTime >= mapIntervalMs) {
             this._lastMapRenderTime = now
             const ts = new Date().getTime() / 1000
             this._updateBunnySmooth(ts)
         }
+
+        // Arrival animation (bunny bounce icon): throttled by smoothMovement_arrival_intv_ms
+        const arrivalIntervalMs = this.settingsMgr.smoothMovement_arrival_intv_ms
+        if (now - this._lastArrivalRenderTime >= arrivalIntervalMs) {
+            this._lastArrivalRenderTime = now
+            this._refreshBunnyEl()
+            if (this._pendingBounce) {
+                const allEls = []
+                if (this.bunnyMarkerEl) allEls.push(this.bunnyMarkerEl)
+                this.bunnyMarkerDupes.forEach(d => { if (d._icon) allEls.push(d._icon) })
+                allEls.forEach(el => { if (el && !el.classList.contains('bunny-bounce')) el.classList.add('bunny-bounce') })
+            }
+        }
+
         this._renderLoopId = requestAnimationFrame(this._renderLoop)
     }
 
@@ -460,17 +475,7 @@ class MapBase extends React.Component {
             let targetPoint = this.map.latLngToContainerPoint(bunnyLatLng)
             targetPoint.y = targetPoint.y - this.pxoffset
             let targetLatLng = this.map.containerPointToLatLng(targetPoint)
-            
-            // At 60fps, setView(..., {animate: false}) is perfectly smooth
             this.map.setView(targetLatLng, this.map.getZoom(), { animate: false })
-        }
-
-        this._refreshBunnyEl()
-        if (this._pendingBounce) {
-            const allEls = []
-            if (this.bunnyMarkerEl) allEls.push(this.bunnyMarkerEl)
-            this.bunnyMarkerDupes.forEach(d => { if (d._icon) allEls.push(d._icon) })
-            allEls.forEach(el => { if (el && !el.classList.contains('bunny-bounce')) el.classList.add('bunny-bounce') })
         }
     }
 
